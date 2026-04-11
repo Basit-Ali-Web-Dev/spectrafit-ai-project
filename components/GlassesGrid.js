@@ -1,16 +1,12 @@
 "use client";
 
+import { getProductsForGroup } from "@/lib/productCatalog";
+import { useAddToCart } from "@/hooks/useAddToCart";
 import { Eye, ShoppingCart } from "lucide-react";
 
-const MOCK_GLASSES = [
-  { id: 1, image: "/glasses/1.png", name: "Aero Frame", price: 129.99, category: "Glasses" },
-  { id: 2, image: "/glasses/2.png", name: "Sunset Ray", price: 149.99, category: "Sunglasses" },
-  { id: 3, image: "/glasses/3.png", name: "Classic Oval", price: 99.99, category: "Glasses" },
-  { id: 4, image: "/glasses/4.png", name: "Pilot Edge", price: 179.99, category: "Sunglasses" },
-];
-
 export default function GlassesGrid() {
-  const glasses = MOCK_GLASSES;
+  const glasses = getProductsForGroup("glassesGrid");
+  const addToCart = useAddToCart();
 
   return (
     <section className="w-full bg-[#eef6f9] py-14">
@@ -61,7 +57,10 @@ export default function GlassesGrid() {
                   Try On
                 </button>
 
-                <button className="absolute right-0 bottom-0 w-10 h-10 rounded-lg bg-green-500 text-white flex items-center justify-center">
+                <button
+                  onClick={() => addToCart(item)}
+                  className="absolute right-0 bottom-0 w-10 h-10 rounded-lg bg-green-500 text-white flex items-center justify-center"
+                >
                   <ShoppingCart size={18} />
                 </button>
               </div>

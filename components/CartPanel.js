@@ -1,21 +1,47 @@
 "use client";
 import { useMemo, useState } from "react";
+import { formatPrice } from "@/lib/productCatalog";
+import { useCartStore } from "@/stores/useCartStore";
 
 export default function CartPanel({ open, onClose }) {
-  // Local cart state to avoid runtime ReferenceErrors when no global store is provided.
-  const [items, setItems] = useState([]);
-
-  const updateQuantity = (id, newQty) => {
-    setItems((prev) =>
-      prev
-        .map((it) => (it.id === id ? { ...it, quantity: Math.max(0, newQty) } : it))
-        .filter((it) => it.quantity > 0)
-    );
-  };
-
-  const removeItem = (id) => setItems((prev) => prev.filter((it) => it.id !== id));
+  const items = useCartStore((state) => state.items);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const total = useMemo(() => items.reduce((s, it) => s + (it.price || 0) * (it.quantity || 0), 0), [items]);
+
+  const handleCheckout = async () => {
+    if (!items.length || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ items }),
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(data?.error || "Unable to place your order right now.");
+      }
+
+      clearCart();
+      onClose();
+      window.alert(`Order ${data.order.id} placed successfully.`);
+    } catch (error) {
+      window.alert(error.message || "Unable to place your order right now.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   return (
     <div
       className={`fixed top-0 right-0 h-full w-[380px] bg-[#0f2437] text-white z-50 transform transition-transform duration-300 ${
@@ -54,7 +80,7 @@ export default function CartPanel({ open, onClose }) {
 
               <div className="flex-1">
                 <h3 className="font-semibold">{item.name}</h3>
-                <p className="text-sm text-white/60">${item.price} each</p>
+                <p className="text-sm text-white/60">{formatPrice(item.price)} each</p>
 
                 <div className="flex items-center gap-3 mt-2">
                   <button
@@ -75,7 +101,7 @@ export default function CartPanel({ open, onClose }) {
 
               <div className="text-right">
                 <span className="text-orange-400 font-semibold">
-                  ${(item.price * item.quantity).toFixed(2)}
+                  {formatPrice(item.price * item.quantity)}
                 </span>
                 <button
                   onClick={() => removeItem(item.id)}
@@ -93,10 +119,14 @@ export default function CartPanel({ open, onClose }) {
       <div className="absolute bottom-0 w-full p-5 border-t border-white/10">
         <div className="flex justify-between mb-4">
           <span className="text-white/60">Total</span>
-          <span className="text-orange-400 font-semibold">${total.toFixed(2)}</span>
+          <span className="text-orange-400 font-semibold">{formatPrice(total)}</span>
         </div>
 
-        <button className="w-full bg-orange-500 hover:bg-orange-600 text-black font-semibold py-3 rounded-xl disabled:opacity-50" disabled={items.length === 0}>
+        <button
+          onClick={handleCheckout}
+          className="w-full bg-orange-500 hover:bg-orange-600 text-black font-semibold py-3 rounded-xl disabled:opacity-50"
+          disabled={items.length === 0 || isSubmitting}
+        >
           Checkout ({items.length} item{items.length !== 1 ? 's' : ''})
         </button>
       </div>

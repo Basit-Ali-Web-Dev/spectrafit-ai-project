@@ -1,8 +1,13 @@
 "use client";
 
+import { formatPrice, getProductsForGroup } from "@/lib/productCatalog";
+import { useAddToCart } from "@/hooks/useAddToCart";
 import { Eye, ShoppingCart } from "lucide-react";
 
 export default function UrbanExplorerSection() {
+  const [item] = getProductsForGroup("glassesRow4");
+  const addToCart = useAddToCart();
+
   return (
     <section className="w-full bg-[#eef6f9] py-14">
       <div className="max-w-5xl mx-auto px-6 flex justify-center">
@@ -11,24 +16,24 @@ export default function UrbanExplorerSection() {
           {/* Image */}
           <div className="bg-linear-to-b from-gray-200 to-gray-300 rounded-xl p-6 mb-5 flex justify-center relative">
             <img
-              src="https://i.imgur.com/6Xg1ZQk.png"
-              alt="Urban Explorer"
+              src={item.image}
+              alt={item.name}
               className="max-h-40 object-contain"
             />
             <span className="absolute top-3 right-3 text-gray-600 text-sm">⤢</span>
           </div>
 
           {/* Content */}
-          <h3 className="font-semibold text-base mb-1">Urban Explorer</h3>
-          <p className="font-bold mb-2">$134.99</p>
+          <h3 className="font-semibold text-base mb-1">{item.name}</h3>
+          <p className="font-bold mb-2">{formatPrice(item.price)}</p>
           <p className="text-sm text-gray-600 mb-4">
-            Perfect for city adventures and sunny days
+            {item.description}
           </p>
 
           {/* Tags */}
           <div className="flex gap-3 text-sm mb-6">
-            <span className="bg-orange-400 text-white px-3 py-1 rounded-full">Sunglasses</span>
-            <span className="text-gray-700">Black</span>
+            <span className="bg-orange-400 text-white px-3 py-1 rounded-full">{item.tag}</span>
+            <span className="text-gray-700">{item.color}</span>
           </div>
 
           {/* Bottom Buttons */}
@@ -38,7 +43,10 @@ export default function UrbanExplorerSection() {
               Try On
             </button>
 
-            <button className="absolute right-0 bottom-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500 text-white">
+            <button
+              onClick={() => addToCart(item)}
+              className="absolute right-0 bottom-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500 text-white"
+            >
               <ShoppingCart size={18} />
             </button>
           </div>
