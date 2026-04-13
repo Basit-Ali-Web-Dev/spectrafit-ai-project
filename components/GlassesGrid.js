@@ -1,11 +1,17 @@
 "use client";
 
-import { getProductsForGroup } from "@/lib/productCatalog";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { Eye, ShoppingCart } from "lucide-react";
 
+const MOCK_GLASSES = [
+  { id: "aero-frame", image: "/glasses/1.png", name: "Aero Frame", price: 129.99, category: "Glasses" },
+  { id: "sunset-ray", image: "/glasses/2.png", name: "Sunset Ray", price: 149.99, category: "Sunglasses" },
+  { id: "classic-oval", image: "/glasses/3.png", name: "Classic Oval", price: 99.99, category: "Glasses" },
+  { id: "pilot-edge", image: "/glasses/4.png", name: "Pilot Edge", price: 179.99, category: "Sunglasses" },
+];
+
 export default function GlassesGrid() {
-  const glasses = getProductsForGroup("glassesGrid");
+  const glasses = MOCK_GLASSES;
   const addToCart = useAddToCart();
 
   return (

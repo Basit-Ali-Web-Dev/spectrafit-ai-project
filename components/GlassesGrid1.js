@@ -1,11 +1,15 @@
 "use client";
 
-import { getProductsForGroup } from "@/lib/productCatalog";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { Eye, ShoppingCart } from "lucide-react";
 
+const MOCK_GLASSES = [
+  { id: "luna-frame", image: "/glasses/5.png", name: "Luna Frame", price: 119.99, category: "Glasses" },
+  { id: "horizon-tint", image: "/glasses/6.png", name: "Horizon Tint", price: 159.99, category: "Sunglasses" },
+];
+
 export default function GlassesGrid1() {
-  const glasses = getProductsForGroup("glassesGrid1");
+  const glasses = MOCK_GLASSES;
   const addToCart = useAddToCart();
 
   return (

@@ -1,11 +1,9 @@
 "use client";
 
-import { formatPrice, getProductsForGroup } from "@/lib/productCatalog";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { Eye, ShoppingCart } from "lucide-react";
 
 export default function GlassesRowTwoSection() {
-  const products = getProductsForGroup("glassesRowTwo");
   const addToCart = useAddToCart();
 
   return (
@@ -13,16 +11,37 @@ export default function GlassesRowTwoSection() {
       <div className="max-w-5xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-          {products.map((item) => (
+          {[
+            {
+              id: "golden-hour",
+              amount: 149.99,
+              title: "Golden Hour",
+              price: "$149.99",
+              desc: "Golden frame sunglasses with premium reflective lenses",
+              tag: "Sunglasses",
+              color: "Gold",
+              img: "/golden-hour.png",
+            },
+            {
+              id: "google-aviator",
+              amount: 199.99,
+              title: "Google Aviator",
+              price: "$199.99",
+              desc: "Modern aviator sunglasses with a tech twist",
+              tag: "Sunglasses",
+              color: "Gold",
+              img: "/google-aviator.png",
+            },
+          ].map((item, i) => (
             <div
-              key={item.id}
+              key={i}
               className="bg-[#eaf4f8] rounded-2xl p-5 flex flex-col"
             >
               {/* IMAGE — SAME AS OTHER CARDS */}
               <div className="bg-linear-to-b from-gray-200 to-gray-300 rounded-xl p-6 mb-5 flex justify-center relative">
                 <img
-                  src={item.image}
-                  alt={item.name}
+                  src={item.img}
+                  alt={item.title}
                   className="max-h-40 object-contain"
                 />
                 <span className="absolute top-3 right-3 text-gray-600 text-sm">
@@ -32,15 +51,15 @@ export default function GlassesRowTwoSection() {
 
               {/* CONTENT */}
               <h3 className="font-semibold text-base mb-1">
-                {item.name}
+                {item.title}
               </h3>
 
               <p className="font-bold mb-2">
-                {formatPrice(item.price)}
+                {item.price}
               </p>
 
               <p className="text-sm text-gray-600 mb-4">
-                {item.description}
+                {item.desc}
               </p>
 
               {/* TAGS */}
@@ -61,7 +80,14 @@ export default function GlassesRowTwoSection() {
                 </button>
 
                 <button
-                  onClick={() => addToCart(item)}
+                  onClick={() =>
+                    addToCart({
+                      id: item.id,
+                      name: item.title,
+                      price: item.amount,
+                      image: item.img,
+                    })
+                  }
                   className="absolute right-0 bottom-0 w-10 h-10 rounded-lg bg-green-500 text-white flex items-center justify-center"
                 >
                   <ShoppingCart size={18} />
