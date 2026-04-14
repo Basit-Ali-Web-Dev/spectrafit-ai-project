@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Upload } from "lucide-react";
+import { Eye, ShoppingCart, Upload } from "lucide-react";
+import { useAddToCart } from "@/hooks/useAddToCart";
 import { useTryOnStore } from "@/stores/useTryOnStore";
 
 const moneyFormatter = new Intl.NumberFormat("en-US", {
@@ -13,6 +14,14 @@ export default function TryOnFrameGallery() {
   const selectedFrameId = useTryOnStore((state) => state.selectedFrameId);
   const setSelectedFrame = useTryOnStore((state) => state.setSelectedFrame);
   const addCustomFrame = useTryOnStore((state) => state.addCustomFrame);
+  const addToCart = useAddToCart();
+
+  const handleTryOn = (frameId) => {
+    setSelectedFrame(frameId);
+    document
+      .getElementById("virtual-try-on-stage")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const handleUpload = (event) => {
     const file = event.target.files?.[0];
@@ -70,6 +79,8 @@ export default function TryOnFrameGallery() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mt-8">
             {frames.map((frame) => {
               const isSelected = frame.id === selectedFrameId;
+              const isPurchasable =
+                typeof frame.price === "number" && !frame.isCustom;
               const priceLabel =
                 typeof frame.price === "number"
                   ? moneyFormatter.format(frame.price)
@@ -78,59 +89,63 @@ export default function TryOnFrameGallery() {
               return (
                 <div
                   key={frame.id}
-                  className={`bg-[#eaf4f8] rounded-2xl p-5 flex flex-col transition-all duration-300 ${
+                  className={`rounded-2xl border p-5 flex flex-col transition-all duration-300 ${
                     isSelected
-                      ? "border-[#1f6f8b] bg-white shadow-xl"
-                      : "border-slate-200 bg-[#f6fbfd] hover:border-slate-300 hover:bg-white"
+                      ? "border-[#1f6f8b] bg-[#f6fbfd] shadow-xl"
+                      : "border-[#d8e6ec] bg-[#eaf4f8] hover:border-slate-300"
                   }`}
                 >
-                  <div
-                    className={`rounded-2xl border p-6 ${frame.previewTone} flex justify-center relative`}
-                  >
+                  <div className="bg-linear-to-b from-gray-200 to-gray-300 rounded-xl p-6 mb-5 flex justify-center relative">
                     <img
                       src={frame.assetSrc}
                       alt={frame.name}
                       className="max-h-40 object-contain"
                     />
-                    {isSelected && (
-                      <div className="absolute top-3 right-3 bg-[#1f6f8b] rounded-full p-2 text-white">
-                        <Check size={16} />
-                      </div>
-                    )}
+                    <span className="absolute top-3 right-3 text-gray-600 text-sm">
+                      ⤢
+                    </span>
                   </div>
 
-                  <div className="mt-5 flex flex-col gap-4">
-                    <div>
-                      <h4 className="font-semibold text-xl text-slate-900">{frame.name}</h4>
-                      <p className="text-sm text-slate-600">{frame.description}</p>
-                    </div>
+                  <h4 className="font-semibold text-base mb-1">{frame.name}</h4>
 
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-semibold text-sm text-[#1f6f8b]">
-                          {priceLabel}
-                        </p>
-                      </div>
+                  <p className="font-bold mb-2">{priceLabel}</p>
 
-                      <button
-                        onClick={() => {
-                          setSelectedFrame(frame.id);
-                          document
-                            .getElementById("virtual-try-on-stage")
-                            ?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "start",
-                            });
-                        }}
-                        className={`rounded-2xl px-4 py-2 text-sm font-semibold transition-all duration-300 ${
-                          isSelected
-                            ? "bg-slate-900 text-white hover:bg-slate-800"
-                            : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                        }`}
-                      >
-                        {isSelected ? "Selected" : "Use This Frame"}
-                      </button>
-                    </div>
+                  <p className="text-sm text-gray-600 mb-4">{frame.description}</p>
+
+                  <div className="flex gap-3 text-sm mb-6">
+                    <span className="bg-orange-400 text-white px-3 py-1 rounded-full">
+                      {frame.category}
+                    </span>
+                    <span className="text-gray-700">{frame.tag}</span>
+                  </div>
+
+                  <div className="mt-auto relative flex justify-center">
+                    <button
+                      onClick={() => handleTryOn(frame.id)}
+                      className="flex items-center gap-2 text-sm text-gray-700"
+                    >
+                      <Eye size={16} />
+                      Try On
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        addToCart({
+                          id: frame.id,
+                          name: frame.name,
+                          price: frame.price,
+                          image: frame.assetSrc,
+                        })
+                      }
+                      disabled={!isPurchasable}
+                      className={`absolute right-0 bottom-0 w-10 h-10 flex items-center justify-center rounded-lg text-white ${
+                        isPurchasable
+                          ? "bg-green-500"
+                          : "bg-slate-300 cursor-not-allowed"
+                      }`}
+                    >
+                      <ShoppingCart size={18} />
+                    </button>
                   </div>
                 </div>
               );
