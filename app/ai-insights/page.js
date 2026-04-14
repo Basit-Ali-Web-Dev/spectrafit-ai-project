@@ -1,5 +1,5 @@
-import AIInsights from "@/components/AIInsights";
+import PersonalizedAIInsights from "@/components/PersonalizedAIInsights";
 
 export default function Page() {
-  return <AIInsights />;
+  return <PersonalizedAIInsights />;
 }

@@ -8,6 +8,7 @@ import {
   LoaderCircle,
   Sparkles,
 } from "lucide-react";
+import { analyzeFaceLandmarks } from "@/lib/aiInsights";
 import { useTryOnStore } from "@/stores/useTryOnStore";
 
 const LEFT_OUTER_EYE = 33;
@@ -96,6 +97,7 @@ export default function VirtualTryOnSection() {
   const frames = useTryOnStore((state) => state.frames);
   const selectedFrameId = useTryOnStore((state) => state.selectedFrameId);
   const adjustments = useTryOnStore((state) => state.adjustments);
+  const setAnalysis = useTryOnStore((state) => state.setAnalysis);
 
   const selectedFrame = useMemo(
     () => frames.find((frame) => frame.id === selectedFrameId) ?? frames[0],
@@ -116,6 +118,7 @@ export default function VirtualTryOnSection() {
   const trackingStateRef = useRef("idle");
   const selectedFrameRef = useRef(selectedFrame);
   const adjustmentsRef = useRef(adjustments);
+  const lastAnalysisSyncRef = useRef(0);
 
   const [cameraState, setCameraState] = useState("idle");
   const [modelState, setModelState] = useState("idle");
@@ -343,8 +346,30 @@ export default function VirtualTryOnSection() {
         frameCenter.y +
         eyeDistance * (currentFrame?.verticalOffsetMultiplier ?? 0.11) +
         currentAdjustments.offsetY;
+      const facialAnalysis = analyzeFaceLandmarks(
+        face,
+        canvas.width,
+        canvas.height
+      );
 
       syncTrackingState("tracking");
+
+      if (
+        facialAnalysis &&
+        Date.now() - lastAnalysisSyncRef.current > 800
+      ) {
+        setAnalysis({
+          ...facialAnalysis,
+          fitCoverageRatio: Number(
+            (
+              frameWidth /
+              Math.max(facialAnalysis.cheekWidth || canvas.width, 1)
+            ).toFixed(2)
+          ),
+          frameId: currentFrame?.id ?? null,
+        });
+        lastAnalysisSyncRef.current = Date.now();
+      }
 
       context.save();
       context.translate(translateX, translateY);
@@ -366,7 +391,7 @@ export default function VirtualTryOnSection() {
         animationFrameRef.current = requestAnimationFrame(renderOverlay);
       }
     }
-  }, [syncTrackingState]);
+  }, [setAnalysis, syncTrackingState]);
 
   const startCamera = useCallback(
     async (facingMode = cameraFacingMode) => {
