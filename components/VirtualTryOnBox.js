@@ -103,6 +103,8 @@ export default function VirtualTryOnSection() {
     () => frames.find((frame) => frame.id === selectedFrameId) ?? frames[0],
     [frames, selectedFrameId]
   );
+  const selectedFrameOverlaySrc =
+    selectedFrame?.previewSrc ?? selectedFrame?.assetSrc ?? "";
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -135,7 +137,7 @@ export default function VirtualTryOnSection() {
   }, [adjustments]);
 
   useEffect(() => {
-    if (!selectedFrame?.assetSrc) {
+    if (!selectedFrameOverlaySrc) {
       imageRef.current = null;
       return undefined;
     }
@@ -151,14 +153,14 @@ export default function VirtualTryOnSection() {
       setErrorMessage("The selected frame asset could not be loaded.");
     };
 
-    image.src = selectedFrame.assetSrc;
+    image.src = selectedFrameOverlaySrc;
 
     return () => {
       if (imageRef.current === image) {
         imageRef.current = null;
       }
     };
-  }, [selectedFrame?.assetSrc]);
+  }, [selectedFrameOverlaySrc]);
 
   const syncTrackingState = useCallback((nextState) => {
     if (trackingStateRef.current !== nextState) {
@@ -592,7 +594,7 @@ export default function VirtualTryOnSection() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
                   <div className="mb-5 rounded-3xl border border-[#1f6f8b]/15 bg-white/80 p-5 shadow-sm">
                     <img
-                      src={selectedFrame?.assetSrc}
+                      src={selectedFrameOverlaySrc}
                       alt={selectedFrame?.name ?? "Selected frame"}
                       className="mx-auto h-20 w-auto object-contain"
                     />

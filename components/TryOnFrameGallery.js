@@ -97,7 +97,7 @@ export default function TryOnFrameGallery() {
                 >
                   <div className="bg-linear-to-b from-gray-200 to-gray-300 rounded-xl p-6 mb-5 flex justify-center relative">
                     <img
-                      src={frame.assetSrc}
+                      src={frame.previewSrc ?? frame.assetSrc}
                       alt={frame.name}
                       className="max-h-40 object-contain"
                     />
@@ -134,7 +134,7 @@ export default function TryOnFrameGallery() {
                           id: frame.id,
                           name: frame.name,
                           price: frame.price,
-                          image: frame.assetSrc,
+                          image: frame.previewSrc ?? frame.assetSrc,
                         })
                       }
                       disabled={!isPurchasable}

@@ -100,6 +100,7 @@ export const useTryOnStore = create(
               description:
                 "Uploaded from your device for live preview in the try-on camera.",
               assetSrc,
+              previewSrc: assetSrc,
               previewTone: "from-cyan-100 via-white to-indigo-100",
               accentTone: "text-cyan-700",
               frameWidthMultiplier: 2.32,
