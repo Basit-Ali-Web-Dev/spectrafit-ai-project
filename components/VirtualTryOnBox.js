@@ -572,7 +572,7 @@ export default function VirtualTryOnSection() {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="mt-8">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-[#d5e8f0] bg-linear-to-br from-[#dceef6] via-white to-[#eff7fb] md:aspect-video">
               <video
                 ref={videoRef}
@@ -635,28 +635,7 @@ export default function VirtualTryOnSection() {
               )}
             </div>
 
-            <div className="grid content-start gap-4">
-              <InfoCard
-                eyebrow="Selected Frame"
-                title={selectedFrame?.name ?? "No frame selected"}
-                body={selectedFrame?.description ?? "Choose a frame below."}
-                footer={`${selectedFrame?.category ?? "Custom"} | ${priceLabel}`}
-              />
-              <InfoCard
-                eyebrow="How It Works"
-                title="Auto-fit plus manual tuning"
-                body="Eye landmarks control the baseline placement. Size, rotation, and X/Y sliders let you refine the look until it feels natural."
-                footer="Best results: face the camera straight on with good light."
-              />
-              <InfoCard
-                eyebrow="Privacy"
-                title="Processed on-device"
-                body="The camera stays in the browser while the try-on overlay runs locally on the page."
-                footer={`Facing mode: ${
-                  cameraFacingMode === "user" ? "Front camera" : "Rear camera"
-                }`}
-              />
-            </div>
+            
           </div>
         </div>
       </div>
