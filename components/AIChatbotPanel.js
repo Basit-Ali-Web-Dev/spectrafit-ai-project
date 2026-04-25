@@ -149,6 +149,7 @@ export default function AIChatbotPanel() {
   const [messages, setMessages] = useState([]);
   const [photoAnalysis, setPhotoAnalysis] = useState(null);
   const [isAnalyzingPhoto, setIsAnalyzingPhoto] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   const bodyRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -215,31 +216,86 @@ export default function AIChatbotPanel() {
     });
   }, [messages, open]);
 
-  function handleSend(event) {
+  async function handleSend(event) {
     event.preventDefault();
 
     const trimmedMessage = draft.trim();
 
-    if (!trimmedMessage) {
+    if (!trimmedMessage || isSending) {
       return;
     }
 
-    const reply = buildConsultantReply({
-      message: trimmedMessage,
-      selectedFrame,
-      adjustments,
-      analysis: effectiveAnalysis,
-      products: PRODUCT_CATALOG,
-    });
+    const conversationMessages = [
+      ...messages
+        .filter((message) => message.role === "assistant" || message.role === "user")
+        .map((message) => ({
+          role: message.role,
+          content: message.text,
+        })),
+      {
+        role: "user",
+        content: trimmedMessage,
+      },
+    ];
 
     setMessages((currentMessages) => [
       ...currentMessages,
       createMessage("user", {
         text: trimmedMessage,
       }),
-      createMessage("assistant", reply),
     ]);
     setDraft("");
+    setIsSending(true);
+
+    try {
+      const response = await fetch("/api/ai-consultant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messages: conversationMessages,
+          context: {
+            selectedFrame,
+            adjustments,
+            analysis: effectiveAnalysis,
+          },
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.reply) {
+        throw new Error(
+          data?.error || "The live AI consultant is unavailable right now."
+        );
+      }
+
+      setMessages((currentMessages) => [
+        ...currentMessages,
+        createMessage("assistant", {
+          text: data.reply,
+        }),
+      ]);
+    } catch (error) {
+      const fallbackReply = buildConsultantReply({
+        message: trimmedMessage,
+        selectedFrame,
+        adjustments,
+        analysis: effectiveAnalysis,
+        products: PRODUCT_CATALOG,
+      });
+
+      setMessages((currentMessages) => [
+        ...currentMessages,
+        createMessage("assistant", {
+          ...fallbackReply,
+          text: `${fallbackReply.text}\n\nI could not reach the live AI model just now, so I answered from the local fitting logic instead.`,
+        }),
+      ]);
+    } finally {
+      setIsSending(false);
+    }
   }
 
   async function handlePhotoUpload(event) {
@@ -342,6 +398,16 @@ export default function AIChatbotPanel() {
             {messages.map((message) => (
               <ChatMessage key={message.id} message={message} />
             ))}
+            {isSending ? (
+              <div className="flex justify-start">
+                <div className="max-w-[85%] rounded-xl bg-white/10 p-3 text-white">
+                  <div className="flex items-center gap-2">
+                    <LoaderCircle size={14} className="animate-spin" />
+                    <span>Thinking...</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="space-y-2 border-t border-white/10 p-3">
@@ -375,13 +441,19 @@ export default function AIChatbotPanel() {
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Ask about fit, budget, or frame recommendations..."
                 className="flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm outline-none placeholder:text-gray-400"
+                disabled={isSending}
               />
               <button
                 type="submit"
-                className="rounded-lg bg-sky-500 px-4 transition hover:bg-sky-600"
+                className="rounded-lg bg-sky-500 px-4 transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-70"
                 aria-label="Send message"
+                disabled={isSending}
               >
-                <SendHorizontal size={16} />
+                {isSending ? (
+                  <LoaderCircle size={16} className="animate-spin" />
+                ) : (
+                  <SendHorizontal size={16} />
+                )}
               </button>
             </form>
           </div>
