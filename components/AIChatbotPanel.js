@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
@@ -153,6 +154,7 @@ export default function AIChatbotPanel() {
 
   const bodyRef = useRef(null);
   const fileInputRef = useRef(null);
+  const pathname = usePathname();
 
   const selectedFrame = useMemo(
     () => frames.find((frame) => frame.id === selectedFrameId) ?? frames[0],
@@ -172,8 +174,9 @@ export default function AIChatbotPanel() {
         selectedFrame,
         adjustments,
         analysis: effectiveAnalysis,
+        currentPath: pathname,
       }),
-    [adjustments, effectiveAnalysis, selectedFrame]
+    [adjustments, effectiveAnalysis, pathname, selectedFrame]
   );
 
   useEffect(() => {
@@ -259,6 +262,7 @@ export default function AIChatbotPanel() {
             selectedFrame,
             adjustments,
             analysis: effectiveAnalysis,
+            currentPath: pathname,
           },
         }),
       });
@@ -284,6 +288,7 @@ export default function AIChatbotPanel() {
         adjustments,
         analysis: effectiveAnalysis,
         products: PRODUCT_CATALOG,
+        currentPath: pathname,
       });
 
       setMessages((currentMessages) => [
