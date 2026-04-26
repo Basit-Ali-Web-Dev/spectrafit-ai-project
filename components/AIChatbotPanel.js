@@ -290,12 +290,16 @@ export default function AIChatbotPanel() {
         products: PRODUCT_CATALOG,
         currentPath: pathname,
       });
+      const liveModelNote =
+        process.env.NODE_ENV === "development"
+          ? `\n\nLive model note: ${error?.message || "Unknown upstream error."}`
+          : "\n\nI could not reach the live AI model just now, so I answered from the local fitting logic instead.";
 
       setMessages((currentMessages) => [
         ...currentMessages,
         createMessage("assistant", {
           ...fallbackReply,
-          text: `${fallbackReply.text}\n\nI could not reach the live AI model just now, so I answered from the local fitting logic instead.`,
+          text: `${fallbackReply.text}${liveModelNote}`,
         }),
       ]);
     } finally {

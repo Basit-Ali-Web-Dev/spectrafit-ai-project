@@ -3,6 +3,7 @@ import { buildConsultantReply } from "@/lib/aiConsultant";
 import { formatPrice, PRODUCT_CATALOG } from "@/lib/productCatalog";
 
 const DEFAULT_OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
+const DEFAULT_FALLBACK_MODELS = Object.freeze(["openrouter/free"]);
 const WEBSITE_CONTEXT = Object.freeze({
   brand: "SpectraFit AI",
   commerce:
@@ -227,9 +228,36 @@ function extractAssistantText(data) {
   return "";
 }
 
+function formatOpenRouterError(data) {
+  const baseMessage =
+    data?.error?.message || data?.message || "OpenRouter could not complete the chat request.";
+  const providerName = data?.error?.metadata?.provider_name;
+  const rawError = data?.error?.metadata?.raw;
+
+  if (!providerName && !rawError) {
+    return baseMessage;
+  }
+
+  const rawText =
+    typeof rawError === "string"
+      ? rawError
+      : rawError
+        ? JSON.stringify(rawError)
+        : "";
+
+  return [baseMessage, providerName ? `Provider: ${providerName}` : null, rawText]
+    .filter(Boolean)
+    .join(" | ");
+}
+
 export async function POST(request) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   const model = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL;
+  const fallbackModels = process.env.OPENROUTER_FALLBACK_MODELS
+    ? process.env.OPENROUTER_FALLBACK_MODELS.split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+    : DEFAULT_FALLBACK_MODELS;
 
   if (!apiKey) {
     return NextResponse.json(
@@ -273,46 +301,68 @@ export async function POST(request) {
   const origin = process.env.OPENROUTER_SITE_URL || new URL(request.url).origin;
   const title = process.env.OPENROUTER_APP_NAME || "SpectraFit AI";
 
-  const upstreamResponse = await fetch(
-    "https://openrouter.ai/api/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": origin,
-        "X-OpenRouter-Title": title,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.6,
-        max_tokens: 350,
-        messages: [
-          {
-            role: "system",
-            content: buildSystemPrompt({
-              selectedFrame: context.selectedFrame ?? null,
-              adjustments: context.adjustments ?? null,
-              analysis: context.analysis ?? null,
-              localGuidance,
-              currentPath: context.currentPath ?? "/",
-            }),
-          },
-          ...messages,
-        ],
-      }),
-    }
-  );
+  let upstreamResponse;
+  let data;
 
-  const data = await upstreamResponse.json().catch(() => null);
+  try {
+    upstreamResponse = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": origin,
+          "X-OpenRouter-Title": title,
+        },
+        body: JSON.stringify({
+          models: [model, ...fallbackModels],
+          temperature: 0.6,
+          max_tokens: 350,
+          messages: [
+            {
+              role: "system",
+              content: buildSystemPrompt({
+                selectedFrame: context.selectedFrame ?? null,
+                adjustments: context.adjustments ?? null,
+                analysis: context.analysis ?? null,
+                localGuidance,
+                currentPath: context.currentPath ?? "/",
+              }),
+            },
+            ...messages,
+          ],
+        }),
+      }
+    );
 
-  if (!upstreamResponse.ok) {
+    data = await upstreamResponse.json().catch(() => null);
+  } catch (error) {
+    console.error("OpenRouter network error:", error);
+
+    return NextResponse.json(
+      { error: "The OpenRouter request failed before a response was received." },
+      { status: 502 }
+    );
+  }
+
+  if (data?.error) {
+    console.error("OpenRouter payload error:", upstreamResponse.status, data);
+
     return NextResponse.json(
       {
-        error:
-          data?.error?.message ||
-          data?.message ||
-          "OpenRouter could not complete the chat request.",
+        error: formatOpenRouterError(data),
+      },
+      { status: upstreamResponse.status || 502 }
+    );
+  }
+
+  if (!upstreamResponse.ok) {
+    console.error("OpenRouter response error:", upstreamResponse.status, data);
+
+    return NextResponse.json(
+      {
+        error: formatOpenRouterError(data),
       },
       { status: upstreamResponse.status }
     );
