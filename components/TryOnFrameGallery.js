@@ -51,9 +51,9 @@ export default function TryOnFrameGallery() {
                 Pick a frame, then jump into the camera
               </h3>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-                These frames use the real SVG overlays already stored in the
-                project. You can also upload a transparent PNG, SVG, or WebP
-                frame from your device.
+                Click any frame to try it on live via your camera. You can
+                also upload your own glasses image (PNG, SVG, or WebP) to
+                preview it on your face in real time.
               </p>
             </div>
 

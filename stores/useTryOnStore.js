@@ -32,6 +32,8 @@ export const useTryOnStore = create(
       selectedFrameId: DEFAULT_TRY_ON_FRAME_ID,
       adjustments: cloneDefaultAdjustments(),
       analysis: createDefaultAnalysis(),
+      uploadedGlasses: null, // {blob, url, width, height, maskPreview}
+      uploadProgress: 0, // 0-100
       setSelectedFrame: (frameId) =>
         set((state) => {
           const exists = state.frames.some((frame) => frame.id === frameId);
@@ -105,6 +107,8 @@ export const useTryOnStore = create(
               accentTone: "text-cyan-700",
               frameWidthMultiplier: 2.32,
               verticalOffsetMultiplier: 0.12,
+              frameWidth: 0.135,
+              frameHeight: 0.048,
               tag: "Custom upload",
               isCustom: true,
             },
@@ -113,6 +117,19 @@ export const useTryOnStore = create(
           selectedFrameId: frameId,
         }));
       },
+      setUploadedGlasses: (glassesData) =>
+        set({
+          uploadedGlasses: glassesData, // {blob, url, width, height, maskPreview}
+        }),
+      setUploadProgress: (progress) =>
+        set({
+          uploadProgress: Math.min(100, Math.max(0, progress)),
+        }),
+      clearUploadedGlasses: () =>
+        set({
+          uploadedGlasses: null,
+          uploadProgress: 0,
+        }),
     }),
     {
       name: "spectrafit-try-on",

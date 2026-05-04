@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"d:\\\\Hamza's Data\\\\spectrafit-ai-project\" -Force)",
+      "Bash(npm install *)",
+      "Bash(node -e \"require\\('@imgly/background-removal'\\); console.log\\('ok'\\)\")",
+      "Bash(npm run *)",
+      "Bash(python3 -c ' *)",
+      "Bash(python -c ' *)"
+    ]
+  }
+}
