@@ -1,11 +1,20 @@
 "use client";
 
-import Image from "next/image";
+import { useEffect } from "react";
 import { Play, Camera } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function HeroSection() {
   const router = useRouter();
+
+  useEffect(() => {
+    if (document.querySelector('script[data-model-viewer]')) return;
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+    s.dataset.modelViewer = '1';
+    document.head.appendChild(s);
+  }, []);
 
   return (
     <section className="bg-[#eef6f9] grid grid-cols-1 md:grid-cols-2 gap-10 px-12 pt-10 items-center">
@@ -56,15 +65,16 @@ export default function HeroSection() {
       </div>
 
       {/* Right Visual */}
-      <div className="relative flex justify-center">
-        <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/60 to-transparent blur-3xl"></div>
-
-        <Image
-          src="/hero-face.svg"
-          alt="Virtual Try On"
-          width={420}
-          height={420}
-          className="relative z-10"
+      <div className="relative flex justify-center items-center">
+        <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/60 to-transparent blur-3xl" />
+        <model-viewer
+          src="/models/potato_in_glasses.glb"
+          auto-rotate
+          rotation-per-second="18deg"
+          camera-controls
+          shadow-intensity="1"
+          exposure="1.2"
+          style={{ width: '460px', height: '460px', background: 'transparent' }}
         />
       </div>
     </section>
