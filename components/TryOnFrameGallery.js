@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Eye, ShoppingCart, Upload } from "lucide-react";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { useTryOnStore } from "@/stores/useTryOnStore";
@@ -15,6 +16,16 @@ export default function TryOnFrameGallery() {
   const setSelectedFrame = useTryOnStore((state) => state.setSelectedFrame);
   const addCustomFrame = useTryOnStore((state) => state.addCustomFrame);
   const addToCart = useAddToCart();
+
+  // Load Google's model-viewer web component once
+  useEffect(() => {
+    if (document.querySelector('script[data-model-viewer]')) return;
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+    s.dataset.modelViewer = '1';
+    document.head.appendChild(s);
+  }, []);
 
   const handleTryOn = (frameId) => {
     setSelectedFrame(frameId);
@@ -95,14 +106,27 @@ export default function TryOnFrameGallery() {
                       : "border-[#d8e6ec] bg-[#eaf4f8] hover:border-slate-300"
                   }`}
                 >
-                  <div className="bg-linear-to-b from-gray-200 to-gray-300 rounded-xl p-6 mb-5 flex justify-center relative">
-                    <img
-                      src={frame.previewSrc ?? frame.assetSrc}
-                      alt={frame.name}
-                      className="max-h-40 object-contain"
-                    />
-                    <span className="absolute top-3 right-3 text-gray-600 text-sm">
-                      ⤢
+                  <div className="rounded-xl mb-5 overflow-hidden relative bg-linear-to-b from-gray-100 to-gray-200" style={{ height: '180px' }}>
+                    {frame.glbSrc ? (
+                      // eslint-disable-next-line react/no-unknown-property
+                      <model-viewer
+                        src={frame.glbSrc}
+                        auto-rotate
+                        rotation-per-second="20deg"
+                        camera-controls
+                        shadow-intensity="1"
+                        exposure="1.1"
+                        style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
+                      />
+                    ) : (
+                      <img
+                        src={frame.previewSrc ?? frame.assetSrc}
+                        alt={frame.name}
+                        className="w-full h-full object-contain p-4"
+                      />
+                    )}
+                    <span className="absolute top-3 right-3 text-gray-500 text-xs font-medium bg-white/70 px-2 py-0.5 rounded-full">
+                      3D
                     </span>
                   </div>
 
