@@ -1,25 +1,100 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Recommendation cards use local SVG and generated model previews. */
+
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
+  BadgeCheck,
+  BarChart3,
   Brain,
+  CheckCircle2,
+  Eye,
+  Gauge,
   Lightbulb,
   ScanFace,
   ShieldCheck,
   Sparkles,
+  Star,
   Target,
   TrendingUp,
+  Zap,
 } from "lucide-react";
 import { buildPersonalizedInsights } from "@/lib/aiInsights";
 import { useTryOnStore } from "@/stores/useTryOnStore";
 
+const moneyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+const RECOMMENDATION_SECTIONS = [
+  {
+    key: "perfectMatchItems",
+    title: "Best Matches",
+    eyebrow: "Face-fit ranking",
+    desc: "Frames with the strongest blend of shape match, comfort prediction, style alignment, and live-fit stability.",
+    Icon: Target,
+    accent: "orange",
+  },
+  {
+    key: "trendingItems",
+    title: "Trending Now",
+    eyebrow: "Market signal",
+    desc: "High-energy styles from the current catalog that are scoring strongly on trend and product desirability.",
+    Icon: TrendingUp,
+    accent: "fuchsia",
+  },
+  {
+    key: "similarStyleItems",
+    title: "Similar Styles",
+    eyebrow: "Near alternatives",
+    desc: "Close options to your selected frame, ranked by shared silhouette, lens profile, occasion, and style vocabulary.",
+    Icon: Sparkles,
+    accent: "cyan",
+  },
+];
+
+const SECTION_ACCENTS = {
+  orange: {
+    icon: "bg-orange-100 text-orange-700",
+    badge: "bg-orange-50 text-orange-700 border-orange-100",
+    score: "from-orange-500 to-amber-500",
+    line: "bg-orange-500",
+  },
+  fuchsia: {
+    icon: "bg-fuchsia-100 text-fuchsia-700",
+    badge: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100",
+    score: "from-fuchsia-500 to-violet-600",
+    line: "bg-fuchsia-500",
+  },
+  cyan: {
+    icon: "bg-cyan-100 text-cyan-700",
+    badge: "bg-cyan-50 text-cyan-700 border-cyan-100",
+    score: "from-cyan-500 to-blue-600",
+    line: "bg-cyan-500",
+  },
+};
+
 export default function PersonalizedAIInsights() {
   const frames = useTryOnStore((state) => state.frames);
   const selectedFrameId = useTryOnStore((state) => state.selectedFrameId);
+  const setSelectedFrame = useTryOnStore((state) => state.setSelectedFrame);
   const adjustments = useTryOnStore((state) => state.adjustments);
   const analysis = useTryOnStore((state) => state.analysis);
+
+  useEffect(() => {
+    if (document.querySelector("script[data-model-viewer]")) return;
+
+    const script = document.createElement("script");
+    script.type = "module";
+    script.src =
+      "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+    script.dataset.modelViewer = "1";
+    document.head.appendChild(script);
+  }, []);
 
   const selectedFrame = useMemo(
     () => frames.find((frame) => frame.id === selectedFrameId) ?? frames[0],
@@ -30,17 +105,16 @@ export default function PersonalizedAIInsights() {
     () =>
       buildPersonalizedInsights({
         frame: selectedFrame,
+        frames,
         adjustments,
         analysis,
       }),
-    [adjustments, analysis, selectedFrame]
+    [adjustments, analysis, frames, selectedFrame]
   );
 
-  const cardEffect =
-    "transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]";
   const measurementLabel = analysis?.hasFaceData
-    ? "Synced from live virtual try-on"
-    : "Using selected frame and fit controls";
+    ? "Live scan synced"
+    : "Catalog intelligence mode";
   const lastMeasuredLabel = analysis?.measuredAt
     ? new Intl.DateTimeFormat("en-US", {
         month: "short",
@@ -48,241 +122,514 @@ export default function PersonalizedAIInsights() {
         hour: "numeric",
         minute: "2-digit",
       }).format(new Date(analysis.measuredAt))
-    : "No live scan captured yet";
+    : "No live scan yet";
+
+  const selectedVisual = {
+    ...selectedFrame,
+    image: selectedFrame?.previewSrc ?? selectedFrame?.assetSrc,
+    score: insights.perfectMatchScore,
+  };
 
   return (
-    <div className="min-h-screen bg-[#eaf1f6] flex justify-center py-16 px-4">
-      <div className="w-full max-w-6xl rounded-2xl bg-linear-to-br from-[#1e2a36] to-[#223645] shadow-2xl p-8 text-white">
-        <div className="flex flex-col gap-6 mb-8 md:flex-row md:items-start md:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-400 text-black">
-              <Brain size={24} />
+    <main className="min-h-screen bg-slate-50 text-slate-950">
+      <section className="spectra-grid border-b border-slate-200 pt-10 pb-12">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-700 shadow-sm">
+              <Brain size={14} />
+              AI Style Intelligence
             </div>
-            <div>
-              <h2 className="text-xl font-semibold">AI Style Insights</h2>
-              <p className="text-sm text-gray-300">{measurementLabel}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                Current frame: {insights.selectedFrameName} ·{" "}
-                {insights.selectedFrameCategory}
-              </p>
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl">
+              Recommendations that name the exact frames worth trying.
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">
+              SpectraFit analyzes the selected frame, catalog metadata, live
+              fit adjustments, and face-shape signals to rank real products
+              from the try-on library.
+            </p>
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              <HeroMetric
+                Icon={Gauge}
+                value={`${insights.perfectMatchScore}%`}
+                label="Current match"
+                tone="orange"
+              />
+              <HeroMetric
+                Icon={BadgeCheck}
+                value={insights.catalogSize}
+                label="Frames analyzed"
+                tone="cyan"
+              />
+              <HeroMetric
+                Icon={ScanFace}
+                value={insights.detectedFaceShape}
+                label="Face profile"
+                tone="fuchsia"
+              />
             </div>
-          </div>
+          </motion.div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-gray-200">
-            <p className="font-medium text-white">Last insight refresh</p>
-            <p className="mt-1 text-gray-300">{lastMeasuredLabel}</p>
-          </div>
-        </div>
-
-        <div
-          className={`mb-8 rounded-xl bg-linear-to-r from-[#244b3e] to-[#2f6b56] p-8 text-center ${cardEffect}`}
-        >
-          <h1 className="text-4xl font-bold text-green-400">
-            {insights.perfectMatchScore}%
-          </h1>
-          <p className="mt-2 text-sm text-gray-200">AI Perfect Match Score</p>
-          <p className="mt-1 text-xs text-gray-300">
-            Personalized from your try-on frame, fit controls, and live face
-            tracking data
-          </p>
-        </div>
-
-        <div className="mb-10 grid gap-6 md:grid-cols-2">
-          {insights.insightCards.map((item) => (
-            <InsightCard
-              key={item.title}
-              title={item.title}
-              desc={item.desc}
-              value={item.value}
-              bar={item.bar}
-              color={item.color}
-              icon={item.icon}
-            />
-          ))}
-        </div>
-
-        <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">
-            <Sparkles size={18} />
-          </span>
-          AI Recommendations
-        </h3>
-
-        <div className="mb-8 grid gap-6 md:grid-cols-3">
-          {insights.recommendationStats.map((item) => (
-            <div
-              key={item.label}
-              className="flex items-center gap-4 rounded-xl bg-white/5 p-6 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
-                <RecommendationIcon type={item.icon} />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="rounded-lg border border-slate-200 bg-white p-4 shadow-2xl shadow-orange-950/10"
+          >
+            <div className="grid gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:items-center">
+              <div className="rounded-lg border border-slate-100 bg-linear-to-br from-white via-orange-50 to-fuchsia-50 p-3">
+                <FrameVisual item={selectedVisual} className="h-56" />
               </div>
-
               <div>
-                <p className="text-2xl font-bold text-sky-400">{item.num}</p>
-                <p className="text-sm text-gray-300">{item.label}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                  Current frame
+                </p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
+                  {insights.selectedFrameName}
+                </h2>
+                <p className="mt-2 text-sm font-medium text-slate-600">
+                  {insights.selectedFrameCategory} / {insights.selectedFrameFamily}
+                </p>
+                <div className="mt-5 flex items-center gap-4">
+                  <ScoreDial score={insights.perfectMatchScore} />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-950">
+                      {measurementLabel}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Last refresh: {lastMeasuredLabel}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {insights.bestStyles.slice(0, 3).map((style) => (
+                    <span
+                      key={style}
+                      className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700"
+                    >
+                      {style}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          ))}
+          </motion.div>
         </div>
+      </section>
 
-        <div
-          className={`rounded-xl bg-linear-to-r from-[#5a4a2c] to-[#6b5b35] p-6 ${cardEffect}`}
-        >
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-yellow-400/20 text-yellow-300">
-              <Lightbulb size={18} />
-            </div>
-            <h3 className="font-semibold">AI Personalized Tips</h3>
-          </div>
-
-          <ul className="list-disc list-inside space-y-2 pl-1 text-sm text-gray-200">
-            {insights.personalizedTips.map((tip) => (
-              <li key={tip}>{tip}</li>
+      <section className="bg-white py-10">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="grid gap-4 md:grid-cols-4">
+            {insights.insightCards.map((item, index) => (
+              <InsightScoreCard key={item.title} item={item} index={index} />
             ))}
-          </ul>
+          </div>
         </div>
+      </section>
 
-        <div
-          className={`mt-10 rounded-xl bg-white/5 p-6 backdrop-blur-md ${cardEffect}`}
-        >
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <section className="bg-slate-50 py-12">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
+                Recommendation Board
+              </p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+                Real results from the current catalog
+              </h2>
+            </div>
+            <Link
+              href="/virtual-try-on"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-slate-800 active:scale-[0.98]"
+            >
+              Open Try-On Studio
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          <div className="space-y-8">
+            {RECOMMENDATION_SECTIONS.map((section, index) => (
+              <RecommendationSection
+                key={section.key}
+                section={section}
+                items={insights[section.key]}
+                index={index}
+                onSelect={setSelectedFrame}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-12">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 lg:grid-cols-[0.95fr_1.05fr]">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.4 }}
+            className="rounded-lg border border-slate-200 bg-slate-50 p-6"
+          >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">
-                <ScanFace size={18} />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700">
+                <ScanFace size={19} />
               </div>
-              <h3 className="text-lg font-semibold">Face Shape Analysis</h3>
-            </div>
-
-            {!analysis?.hasFaceData && (
-              <Link
-                href="/virtual-try-on"
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-400"
-              >
-                Capture Live Scan
-                <ArrowRight size={16} />
-              </Link>
-            )}
-          </div>
-
-          <div className="mt-6 mb-4 grid gap-6 md:grid-cols-2">
-            <div>
-              <p className="text-sm text-gray-400">Detected Shape</p>
-              <p className="mt-1 text-base font-semibold">
-                {insights.detectedFaceShape}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-gray-400">Best Styles</p>
-              <p className="mt-1 text-base font-semibold">
-                {insights.bestStyles.join(", ")}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-gray-400">Current Frame Family</p>
-              <p className="mt-1 text-base font-semibold">
-                {insights.selectedFrameFamily}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-gray-400">Live Fit Snapshot</p>
-              <p className="mt-1 text-base font-semibold">
-                {analysis?.hasFaceData
-                  ? `${analysis.symmetryScore}% symmetry · ${Math.abs(
-                      analysis.tiltDegrees
-                    )}° tilt`
-                  : "Waiting for a live try-on scan"}
-              </p>
-            </div>
-          </div>
-
-          <div className="mb-4 grid gap-4 md:grid-cols-3">
-            <SnapshotCard
-              label="Size"
-              value={`${(adjustments.size ?? 1).toFixed(2)}x`}
-            />
-            <SnapshotCard
-              label="Position"
-              value={`X ${adjustments.offsetX}px · Y ${adjustments.offsetY}px`}
-            />
-            <SnapshotCard
-              label="Rotation"
-              value={`${adjustments.rotation}°`}
-            />
-          </div>
-
-          <div className="mt-4 rounded-lg border border-sky-500/20 bg-sky-500/10 p-4 text-sm text-gray-200">
-            <div className="flex items-start gap-3">
-              <ShieldCheck size={18} className="mt-0.5 text-sky-300" />
               <div>
-                <p className="font-semibold text-white">AI Tip</p>
-                <p className="mt-1">{insights.faceShapeTip}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                  Face Shape Analysis
+                </p>
+                <h3 className="text-xl font-semibold text-slate-950">
+                  {insights.detectedFaceShape}
+                </h3>
               </div>
             </div>
-          </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <SnapshotCard label="Best style families" value={insights.bestStyles.join(", ")} />
+              <SnapshotCard label="Current family" value={insights.selectedFrameFamily} />
+              <SnapshotCard
+                label="Live fit"
+                value={
+                  analysis?.hasFaceData
+                    ? `${analysis.symmetryScore}% symmetry, ${Math.abs(
+                        analysis.tiltDegrees
+                      )} deg tilt`
+                    : "Waiting for camera scan"
+                }
+              />
+              <SnapshotCard
+                label="Manual tuning"
+                value={`Size ${(adjustments.size ?? 1).toFixed(2)}x, rot ${
+                  adjustments.rotation ?? 0
+                } deg`}
+              />
+            </div>
+
+            <div className="mt-5 rounded-lg border border-cyan-100 bg-white p-4">
+              <div className="flex gap-3">
+                <ShieldCheck size={19} className="mt-0.5 text-cyan-700" />
+                <p className="text-sm leading-6 text-slate-600">
+                  {insights.faceShapeTip}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="rounded-lg border border-slate-200 bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 text-white shadow-xl shadow-slate-950/20"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500 text-white">
+                <Lightbulb size={19} />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-200">
+                  AI Styling Notes
+                </p>
+                <h3 className="text-xl font-semibold">Personalized takeaways</h3>
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-3">
+              {insights.personalizedTips.map((tip, index) => (
+                <div
+                  key={tip}
+                  className="flex gap-3 rounded-lg border border-white/10 bg-white/5 p-4"
+                >
+                  <CheckCircle2
+                    size={18}
+                    className={
+                      index % 2 === 0 ? "mt-0.5 text-orange-300" : "mt-0.5 text-fuchsia-300"
+                    }
+                  />
+                  <p className="text-sm leading-6 text-slate-200">{tip}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function HeroMetric({ Icon, value, label, tone }) {
+  const tones = {
+    orange: "bg-orange-100 text-orange-700",
+    cyan: "bg-cyan-100 text-cyan-700",
+    fuchsia: "bg-fuchsia-100 text-fuchsia-700",
+  };
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${tones[tone]}`}>
+        <Icon size={18} />
+      </div>
+      <p className="mt-4 text-xl font-bold text-slate-950">{value}</p>
+      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function ScoreDial({ score }) {
+  return (
+    <div
+      className="grid h-20 w-20 shrink-0 place-items-center rounded-full p-1"
+      style={{
+        background: `conic-gradient(#f97316 0deg ${
+          score * 2.15
+        }deg, #e879f9 ${score * 2.15}deg ${
+          score * 3.6
+        }deg, #e2e8f0 ${score * 3.6}deg 360deg)`,
+      }}
+    >
+      <div className="grid h-full w-full place-items-center rounded-full bg-white">
+        <div className="text-center">
+          <p className="text-lg font-bold text-slate-950">{score}%</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+            score
+          </p>
         </div>
       </div>
     </div>
   );
 }
 
-function InsightCard({ title, desc, value, bar, color, icon }) {
+function InsightScoreCard({ item, index }) {
   return (
-    <div className="rounded-xl bg-white/5 p-6 backdrop-blur-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
-      <div className="flex gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
-          <InsightIcon type={icon} />
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.35, delay: index * 0.04 }}
+      className="flex min-h-[260px] flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10"
+    >
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100">
+          <InsightIcon type={item.icon} />
         </div>
-
-        <div className="flex-1">
-          <h3 className="mb-2 font-semibold">{title}</h3>
-          <p className="mb-3 text-sm text-gray-300">{desc}</p>
-          <div className="h-2 overflow-hidden rounded-full bg-white/10">
-            <div className={`h-full ${color}`} style={{ width: bar }}></div>
-          </div>
-          <p className="mt-2 text-right text-sm">{value}</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-slate-950">{item.title}</p>
+          <p className="mt-2 min-h-12 text-sm leading-5 text-slate-500">
+            {item.desc}
+          </p>
         </div>
       </div>
+      <div className="mt-auto pt-6">
+        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className={`h-full rounded-full ${item.color}`} style={{ width: item.bar }} />
+        </div>
+        <p className="mt-3 text-right text-lg font-bold text-slate-950">{item.value}</p>
+      </div>
+    </motion.div>
+  );
+}
+
+function RecommendationSection({ section, items, index, onSelect }) {
+  const accent = SECTION_ACCENTS[section.accent];
+  const Icon = section.Icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+      className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+    >
+      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="flex gap-3">
+          <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${accent.icon}`}>
+            <Icon size={20} />
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+              {section.eyebrow}
+            </p>
+            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+              {section.title}
+            </h3>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+              {section.desc}
+            </p>
+          </div>
+        </div>
+        <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold ${accent.badge}`}>
+          {items.length} ranked
+        </span>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {items.map((item, itemIndex) => (
+          <RecommendationCard
+            key={item.id}
+            item={item}
+            index={itemIndex}
+            accent={accent}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function RecommendationCard({ item, index, accent, onSelect }) {
+  const priceLabel =
+    typeof item.price === "number" ? moneyFormatter.format(item.price) : "Custom";
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.35, delay: index * 0.06 }}
+      className="group flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50 transition hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-slate-950/10"
+    >
+      <div className="relative border-b border-slate-200 bg-linear-to-br from-white via-slate-50 to-orange-50">
+        <FrameVisual item={item} className="h-44" />
+        <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-700 shadow-sm">
+          #{index + 1}
+        </div>
+        <div className={`absolute right-3 top-3 rounded-full bg-linear-to-r px-3 py-1 text-xs font-bold text-white shadow-sm ${accent.score}`}>
+          {item.score}%
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+              {item.category}
+            </p>
+            <h4 className="mt-1 text-lg font-semibold leading-tight text-slate-950">
+              {item.name}
+            </h4>
+          </div>
+          <p className="shrink-0 text-sm font-bold text-slate-950">{priceLabel}</p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+            {item.styleFamily}
+          </span>
+          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+            {item.fit ?? "Balanced fit"}
+          </span>
+        </div>
+
+        <p className="mt-4 min-h-16 text-sm leading-6 text-slate-600">
+          {item.reason}
+        </p>
+
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          <MiniMetric value={`${item.matchScore}%`} label="match" />
+          <MiniMetric value={`${item.trendScore}%`} label="trend" />
+          <MiniMetric value={`${item.comfortScore}%`} label="comfort" />
+        </div>
+
+        <Link
+          href="/virtual-try-on"
+          onClick={() => onSelect(item.id)}
+          className="mt-auto inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600 active:scale-[0.98]"
+        >
+          <Eye size={17} />
+          Try This Frame
+        </Link>
+      </div>
+    </motion.article>
+  );
+}
+
+function FrameVisual({ item, className }) {
+  if (item?.glbSrc) {
+    return (
+      <div className={`w-full ${className ?? "h-48"}`}>
+        <model-viewer
+          src={item.glbSrc}
+          auto-rotate
+          rotation-per-second="16deg"
+          camera-controls
+          interaction-prompt="none"
+          shadow-intensity="0.9"
+          exposure="1.05"
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundColor: "transparent",
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`grid w-full place-items-center ${className ?? "h-48"}`}>
+      <img
+        src={item?.image}
+        alt={item?.name ?? "Recommended frame"}
+        className="h-full w-full object-contain p-6 transition duration-300 group-hover:scale-[1.04]"
+      />
+    </div>
+  );
+}
+
+function MiniMetric({ value, label }) {
+  return (
+    <div className="rounded-lg bg-white px-2 py-2">
+      <p className="text-sm font-bold text-slate-950">{value}</p>
+      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+        {label}
+      </p>
     </div>
   );
 }
 
 function SnapshotCard({ label, value }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-      <p className="text-sm text-gray-400">{label}</p>
-      <p className="mt-1 font-semibold text-white">{value}</p>
+    <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+        {label}
+      </p>
+      <p className="mt-2 text-sm font-semibold leading-5 text-slate-900">{value}</p>
     </div>
   );
 }
 
 function InsightIcon({ type }) {
   if (type === "Face") {
-    return <ScanFace size={18} className="text-green-300" />;
+    return <ScanFace size={18} className="text-orange-600" />;
   }
 
   if (type === "Trend") {
-    return <TrendingUp size={18} className="text-sky-300" />;
+    return <TrendingUp size={18} className="text-cyan-600" />;
   }
 
   if (type === "Comfort") {
-    return <ShieldCheck size={18} className="text-orange-300" />;
+    return <ShieldCheck size={18} className="text-violet-600" />;
   }
 
-  return <Target size={18} className="text-pink-300" />;
-}
-
-function RecommendationIcon({ type }) {
-  if (type === "Style") {
-    return <Sparkles size={18} className="text-sky-300" />;
+  if (type === "Target") {
+    return <Target size={18} className="text-fuchsia-600" />;
   }
 
-  if (type === "Trend") {
-    return <TrendingUp size={18} className="text-sky-300" />;
+  if (type === "Data") {
+    return <BarChart3 size={18} className="text-blue-600" />;
   }
 
-  return <Target size={18} className="text-sky-300" />;
+  if (type === "Energy") {
+    return <Zap size={18} className="text-orange-600" />;
+  }
+
+  return <Star size={18} className="text-fuchsia-600" />;
 }

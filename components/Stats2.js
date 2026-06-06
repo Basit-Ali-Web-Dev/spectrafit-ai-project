@@ -2,7 +2,7 @@ import { BadgeCheck, Camera, ScanFace, Sparkles } from "lucide-react";
 
 const STATS = [
   {
-    value: "6",
+    value: "12",
     label: "Curated frames",
     detail: "Style, fit, lens, and face-shape metadata",
     Icon: BadgeCheck,

@@ -75,6 +75,60 @@ const FRAME_ACCENTS = {
     faceChip: "bg-slate-100 text-slate-700",
     occasionChip: "bg-purple-50 text-purple-700",
   },
+  "crystal-clear": {
+    card: "hover:shadow-cyan-950/10",
+    selected: "border-cyan-500 ring-2 ring-cyan-500/20",
+    media: "from-white via-cyan-50 to-slate-100",
+    selectedBadge: "bg-cyan-500",
+    category: "bg-cyan-50 text-cyan-700",
+    faceChip: "bg-slate-100 text-slate-700",
+    occasionChip: "bg-blue-50 text-blue-700",
+  },
+  "neon-wrap": {
+    card: "hover:shadow-cyan-950/10",
+    selected: "border-cyan-500 ring-2 ring-cyan-500/20",
+    media: "from-slate-950 via-cyan-950 to-blue-950",
+    selectedBadge: "bg-cyan-500",
+    category: "bg-cyan-100 text-cyan-800",
+    faceChip: "bg-blue-50 text-blue-700",
+    occasionChip: "bg-cyan-50 text-cyan-700",
+  },
+  "titan-browline": {
+    card: "hover:shadow-amber-950/10",
+    selected: "border-amber-500 ring-2 ring-amber-500/20",
+    media: "from-white via-amber-50 to-slate-100",
+    selectedBadge: "bg-amber-500",
+    category: "bg-amber-50 text-amber-800",
+    faceChip: "bg-orange-50 text-orange-700",
+    occasionChip: "bg-slate-100 text-slate-700",
+  },
+  "rimless-air": {
+    card: "hover:shadow-blue-950/10",
+    selected: "border-blue-500 ring-2 ring-blue-500/20",
+    media: "from-white via-blue-50 to-cyan-100",
+    selectedBadge: "bg-blue-500",
+    category: "bg-blue-50 text-blue-700",
+    faceChip: "bg-cyan-50 text-cyan-700",
+    occasionChip: "bg-indigo-50 text-indigo-700",
+  },
+  "blue-light-rect": {
+    card: "hover:shadow-indigo-950/10",
+    selected: "border-indigo-500 ring-2 ring-indigo-500/20",
+    media: "from-white via-indigo-50 to-teal-100",
+    selectedBadge: "bg-indigo-500",
+    category: "bg-indigo-50 text-indigo-700",
+    faceChip: "bg-teal-50 text-teal-700",
+    occasionChip: "bg-sky-50 text-sky-700",
+  },
+  "sunset-shield": {
+    card: "hover:shadow-fuchsia-950/10",
+    selected: "border-fuchsia-500 ring-2 ring-fuchsia-500/20",
+    media: "from-white via-fuchsia-50 to-orange-100",
+    selectedBadge: "bg-fuchsia-500",
+    category: "bg-fuchsia-50 text-fuchsia-700",
+    faceChip: "bg-orange-50 text-orange-700",
+    occasionChip: "bg-violet-50 text-violet-700",
+  },
   default: {
     card: "hover:shadow-orange-950/10",
     selected: "border-orange-500 ring-2 ring-orange-500/20",
@@ -128,7 +182,7 @@ export default function TryOnFrameGallery() {
           </div>
 
           <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
-            <LibraryStat value="6" label="Frames" />
+            <LibraryStat value={frames.length} label="Frames" />
             <LibraryStat value="3D" label="Preview" />
             <LibraryStat value="AI" label="Matched" />
           </div>
@@ -161,6 +215,7 @@ export default function TryOnFrameGallery() {
                       auto-rotate
                       rotation-per-second="18deg"
                       camera-controls
+                      interaction-prompt="none"
                       shadow-intensity="0.9"
                       exposure="1.08"
                       style={{
