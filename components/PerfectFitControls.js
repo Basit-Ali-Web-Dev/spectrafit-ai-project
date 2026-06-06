@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -16,13 +16,14 @@ import { useTryOnStore } from "@/stores/useTryOnStore";
 const CONTROLS = [
   {
     key: "size",
-    label: "Size",
+    label: "Scale",
     Icon: SlidersHorizontal,
     min: 0.75,
     max: 1.35,
     step: 0.01,
-    accentClass: "accent-cyan-500",
     formatValue: (value) => `${value.toFixed(2)}x`,
+    tone: "text-orange-700",
+    accent: "accent-orange-500",
   },
   {
     key: "offsetX",
@@ -31,8 +32,9 @@ const CONTROLS = [
     min: -80,
     max: 80,
     step: 1,
-    accentClass: "accent-orange-500",
     formatValue: (value) => `${Math.round(value)} px`,
+    tone: "text-sky-700",
+    accent: "accent-sky-500",
   },
   {
     key: "offsetY",
@@ -41,8 +43,9 @@ const CONTROLS = [
     min: -80,
     max: 80,
     step: 1,
-    accentClass: "accent-purple-500",
     formatValue: (value) => `${Math.round(value)} px`,
+    tone: "text-fuchsia-700",
+    accent: "accent-fuchsia-500",
   },
   {
     key: "rotation",
@@ -51,8 +54,9 @@ const CONTROLS = [
     min: -20,
     max: 20,
     step: 0.5,
-    accentClass: "accent-pink-500",
     formatValue: (value) => `${value.toFixed(1)}deg`,
+    tone: "text-violet-700",
+    accent: "accent-violet-500",
   },
 ];
 
@@ -71,127 +75,114 @@ export default function PerfectFitControls() {
   );
 
   return (
-    <section className="w-full bg-[#eef6f9] py-10">
-      <div className="max-w-5xl mx-auto px-6">
-        <div
-          className="flex cursor-pointer items-center justify-between rounded-2xl bg-gradient-to-br from-[#2f3b46] to-[#1f2a33] px-6 py-5 shadow-xl"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500">
-              <SlidersHorizontal className="text-black" />
-            </div>
-
-            <div>
-              <h3 className="text-lg font-semibold text-white">
-                Perfect Fit Controls
-              </h3>
-              <p className="text-sm text-gray-300">
-                Fine-tune the live overlay after eye tracking locks in.
-              </p>
-            </div>
-          </div>
-
-          <ChevronDown
-            className={`text-white transition-transform ${
-              open ? "rotate-180" : ""
-            }`}
-          />
-        </div>
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.35 }}
-              className="overflow-hidden"
-            >
-              <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#2c3a45] to-[#1d2830] p-6 shadow-xl">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <p className="text-sm uppercase tracking-[0.24em] text-cyan-200/80">
-                      Active Frame
-                    </p>
-                    <h4 className="mt-2 text-xl font-semibold text-white">
-                      {selectedFrame?.name ?? "Select a frame"}
-                    </h4>
-                    <p className="mt-1 text-sm text-gray-300">
-                      Tracking keeps the frame anchored to the eyes. These
-                      sliders apply a manual offset on top.
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      resetAdjustments();
-                    }}
-                    className="flex self-start items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-gray-200 hover:bg-white/20"
-                  >
-                    <RotateCcw size={16} />
-                    Reset All
-                  </button>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {CONTROLS.map((control) => (
-                    <Slider
-                      key={control.key}
-                      control={control}
-                      value={adjustments[control.key]}
-                      onChange={(value) =>
-                        setAdjustment(control.key, Number(value))
-                      }
-                    />
-                  ))}
-                </div>
-
-                <div className="mt-8">
-                  <p className="mb-3 text-gray-300">Quick Adjustments</p>
-
-                  <div className="grid grid-cols-3 gap-4">
-                    <PresetButton
-                      active={adjustments.size === FIT_PRESETS.small}
-                      onClick={() => applyFitPreset("small")}
-                    >
-                      Small Fit
-                    </PresetButton>
-                    <PresetButton
-                      active={adjustments.size === FIT_PRESETS.normal}
-                      onClick={() => applyFitPreset("normal")}
-                    >
-                      Normal Fit
-                    </PresetButton>
-                    <PresetButton
-                      active={adjustments.size === FIT_PRESETS.large}
-                      onClick={() => applyFitPreset("large")}
-                    >
-                      Large Fit
-                    </PresetButton>
-                  </div>
-                </div>
+    <section className="w-full bg-slate-50 py-8">
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl shadow-orange-950/10">
+          <button
+            className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-orange-50/60"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+                <SlidersHorizontal size={23} />
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">
+                  Fit Control Dock
+                </p>
+                <h3 className="mt-1 text-xl font-semibold text-slate-950">
+                  {selectedFrame?.name ?? "Selected frame"}
+                </h3>
+              </div>
+            </div>
+
+            <ChevronDown
+              className={`shrink-0 text-slate-500 transition-transform ${
+                open ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.28, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                <div className="border-t border-slate-100 p-5">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {CONTROLS.map((control) => (
+                      <Slider
+                        key={control.key}
+                        control={control}
+                        value={adjustments[control.key]}
+                        onChange={(value) =>
+                          setAdjustment(control.key, Number(value))
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                        Fit presets
+                      </p>
+                      <div className="mt-3 grid grid-cols-3 gap-3">
+                        <PresetButton
+                          active={adjustments.size === FIT_PRESETS.small}
+                          onClick={() => applyFitPreset("small")}
+                        >
+                          Small
+                        </PresetButton>
+                        <PresetButton
+                          active={adjustments.size === FIT_PRESETS.normal}
+                          onClick={() => applyFitPreset("normal")}
+                        >
+                          Normal
+                        </PresetButton>
+                        <PresetButton
+                          active={adjustments.size === FIT_PRESETS.large}
+                          onClick={() => applyFitPreset("large")}
+                        >
+                          Wide
+                        </PresetButton>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={resetAdjustments}
+                      className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 active:scale-[0.98]"
+                    >
+                      <RotateCcw size={16} />
+                      Reset Fit
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
 }
 
 function Slider({ control, value, onChange }) {
-  const { Icon, label, min, max, step, accentClass, formatValue } = control;
+  const { Icon, label, min, max, step, formatValue, tone, accent } = control;
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-gray-200">
-          <Icon size={18} />
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-orange-200 hover:bg-white">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 font-semibold text-slate-800">
+          <Icon size={18} className={tone} />
           {label}
         </div>
-        <span className="rounded-md bg-black/30 px-3 py-1 text-sm text-white">
+        <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm">
           {formatValue(value)}
         </span>
       </div>
@@ -203,7 +194,7 @@ function Slider({ control, value, onChange }) {
         step={step}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-2 w-full rounded-full bg-white/10 ${accentClass}`}
+        className={`h-2 w-full cursor-pointer ${accent}`}
       />
     </div>
   );
@@ -213,10 +204,10 @@ function PresetButton({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className={`rounded-xl py-3 transition ${
+      className={`min-h-10 cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition active:scale-[0.98] ${
         active
-          ? "bg-orange-500 font-semibold text-black"
-          : "bg-white/10 text-white hover:bg-white/20"
+          ? "bg-orange-500 text-white shadow-lg shadow-orange-700/20"
+          : "border border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:text-orange-700"
       }`}
     >
       {children}

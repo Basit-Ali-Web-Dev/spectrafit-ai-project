@@ -1,44 +1,54 @@
+import { BadgeCheck, Camera, ScanFace, Sparkles } from "lucide-react";
+
+const STATS = [
+  {
+    value: "6",
+    label: "Curated frames",
+    detail: "Style, fit, lens, and face-shape metadata",
+    Icon: BadgeCheck,
+    tone: "bg-orange-50 text-orange-700 group-hover:bg-orange-500",
+  },
+  {
+    value: "3D",
+    label: "Live preview",
+    detail: "Camera-anchored frame placement",
+    Icon: Camera,
+    tone: "bg-sky-50 text-sky-700 group-hover:bg-sky-500",
+  },
+  {
+    value: "AI",
+    label: "Fit insight",
+    detail: "Face-shape-aware recommendations",
+    Icon: ScanFace,
+    tone: "bg-violet-50 text-violet-700 group-hover:bg-violet-500",
+  },
+  {
+    value: "PNG",
+    label: "Custom upload",
+    detail: "Fast transparent cutouts for personal frames",
+    Icon: Sparkles,
+    tone: "bg-fuchsia-50 text-fuchsia-700 group-hover:bg-fuchsia-500",
+  },
+];
+
 export default function StatsSection() {
   return (
-    <section className="w-full py-14 bg-[#eef6f9]">
-      <div className="max-w-5xl mx-auto px-6 bg-[#eef4f8] rounded-2xl p-6 shadow-sm">
-
-        {/* Heading */}
-        <h3 className="text-center text-sm font-semibold text-gray-700 mb-6">
-          Premium Collection Stats
-        </h3>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-
-          {/* Stat 1 */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="text-yellow-500 text-2xl">✨</div> {/* Premium Styles icon */}
-            <p className="text-xl font-bold text-gray-900">9</p>
-            <p className="text-sm text-gray-600">Premium Styles</p>
-          </div>
-
-          {/* Stat 2 */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="text-indigo-500 text-2xl">📤</div> {/* Custom Uploads icon */}
-            <p className="text-xl font-bold text-gray-900">0</p>
-            <p className="text-sm text-gray-600">Custom Uploads</p>
-          </div>
-
-          {/* Stat 3 */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="text-purple-600 text-2xl">🤖</div>
-            <p className="text-xl font-bold text-gray-900">AI</p>
-            <p className="text-sm text-gray-600">Powered</p>
-          </div>
-
-          {/* Stat 4 */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="text-black text-2xl">📷</div>
-            <p className="text-xl font-bold text-gray-900">4K</p>
-            <p className="text-sm text-gray-600">Quality</p>
-          </div>
-
+    <section className="w-full bg-slate-50 pt-4 pb-14">
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xl shadow-orange-950/10 md:grid-cols-4">
+          {STATS.map(({ value, label, detail, Icon, tone }) => (
+            <div
+              key={label}
+              className="group rounded-lg border border-slate-100 bg-slate-50 p-4 transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-white"
+            >
+              <div className={`flex h-10 w-10 items-center justify-center rounded-lg transition group-hover:text-white ${tone}`}>
+                <Icon size={19} />
+              </div>
+              <p className="mt-4 text-2xl font-bold text-slate-950">{value}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">{label}</p>
+              <p className="mt-2 text-sm leading-5 text-slate-500">{detail}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

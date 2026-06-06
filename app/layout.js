@@ -23,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html suppressHydrationWarning lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#eef6f9]`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50`}
       >
         <Providers>
           {/* Navbar logic yahan nahi, wrapper handle karega */}

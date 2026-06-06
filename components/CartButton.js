@@ -13,7 +13,7 @@ export default function CartButton() {
     <>
       <button
         onClick={openCart}
-        className="fixed right-6 top-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-orange-500 text-white shadow-lg transition hover:bg-orange-600 active:scale-95"
+        className="fixed right-6 top-24 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-700/25 transition hover:from-fuchsia-600 hover:to-violet-700 active:scale-95"
         title="Open cart"
       >
         <ShoppingCart size={22} />

@@ -2,93 +2,63 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  Camera,
-  Brain,
-  Share2,
-  Zap,
-  Crown,
-} from "lucide-react";
+import { Brain, Camera, Crown, Home, Share2, Zap } from "lucide-react";
+
+const NAV_ITEMS = [
+  { name: "Home", href: "/", icon: Home },
+  { name: "Try-On", href: "/virtual-try-on", icon: Camera },
+  { name: "Insights", href: "/ai-insights", icon: Brain },
+  { name: "Social", href: "/social", icon: Share2 },
+  { name: "Pro", href: "/pro-features", icon: Zap },
+  { name: "Premium", href: "/premium", icon: Crown },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
 
-  // ❌ Home page par navbar hide
   if (pathname === "/") return null;
 
-  const navItems = [
-    { name: "Home", href: "/", icon: Home },
-    { name: "Virtual Try-On", href: "/virtual-try-on", icon: Camera },
-    { name: "AI Insights", href: "/ai-insights", icon: Brain },
-    { name: "Social", href: "/social", icon: Share2 },
-    { name: "Pro Features", href: "/pro-features", icon: Zap },
-    { name: "Premium", href: "/premium", icon: Crown },
-  ];
-
   return (
-    <nav className="w-full bg-[#eaf4f8] px-6 py-4 flex items-center justify-between">
+    <nav className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 px-5 py-3 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500 text-white shadow-lg shadow-orange-700/20">
+            <Camera size={20} />
+          </div>
+          <div className="hidden sm:block">
+            <p className="text-base font-bold leading-none text-slate-950">
+              SpectraFit <span className="text-orange-600">AI</span>
+            </p>
+            <p className="mt-1 text-xs font-medium text-slate-500">
+              Virtual eyewear studio
+            </p>
+          </div>
+        </Link>
 
-      {/* LEFT LOGO */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-orange-400 flex items-center justify-center animate-spin-slow">
-          <span className="text-white font-bold text-lg">∞</span>
-        </div>
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-slate-200 bg-slate-50 p-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href;
 
-        <div>
-          <h1 className="font-bold text-lg leading-none">
-            VirtualSpecs <span className="text-orange-500">AI Pro</span>
-          </h1>
-          <p className="text-xs text-gray-500">
-            Enterprise Virtual Try-On Platform
-          </p>
-        </div>
-      </div>
-
-      {/* CENTER NAV */}
-      <div className="flex gap-2 bg-[#dfeef5] px-3 py-2 rounded-full">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`
-                flex items-center gap-2 px-4 py-2 rounded-full text-sm
-                transition
-                ${
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition ${
                   isActive
-                    ? "bg-orange-400 text-white"
-                    : "text-gray-700 hover:bg-white"
-                }
-              `}
-            >
-              <Icon size={16} />
-              {item.name}
-            </Link>
-          );
-        })}
+                    ? "bg-orange-500 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-white hover:text-orange-600"
+                }`}
+              >
+                <Icon size={16} />
+                <span className="hidden md:inline">{item.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="hidden h-10 w-10 lg:block" />
       </div>
-
-      {/* RIGHT EMPTY (cart baad mein) */}
-      <div className="w-10"></div>
-
-      {/* local animation */}
-      <style jsx>{`
-        .animate-spin-slow {
-          animation: spin 6s linear infinite;
-        }
-        @keyframes spin {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-      `}</style>
     </nav>
   );
 }

@@ -3,14 +3,14 @@
 /* eslint-disable @next/next/no-img-element -- Upload previews use data/blob URLs that next/image should not optimize. */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle, LoaderCircle, Upload, X } from 'lucide-react';
+import { AlertCircle, CheckCircle, LoaderCircle, Sparkles, Upload, X } from 'lucide-react';
 import { useBackgroundRemoval } from '@/hooks/useBackgroundRemoval';
 import { useTryOnStore } from '@/stores/useTryOnStore';
 
 const METHOD_LABELS = {
     ai: 'AI cutout ready',
-    local: 'Cleaned locally',
-    transparent: 'Transparent PNG ready',
+    local: 'Fast cutout ready',
+    transparent: 'Transparent image ready',
 };
 
 export default function ImageUploadPanel() {
@@ -27,10 +27,10 @@ export default function ImageUploadPanel() {
 
     const processedLabel = useMemo(() => {
         if (isProcessing) {
-            return progress ? `Removing background ${progress}%` : 'Removing background...';
+            return progress ? `Preparing cutout ${progress}%` : 'Preparing cutout';
         }
 
-        return METHOD_LABELS[method] ?? 'Background removed';
+        return METHOD_LABELS[method] ?? 'Cutout preview';
     }, [isProcessing, method, progress]);
 
     const handleFile = useCallback(async (file) => {
@@ -104,104 +104,162 @@ export default function ImageUploadPanel() {
     }, [clearUploadedGlasses]);
 
     return (
-        <div className="bg-white rounded-lg shadow-md p-6 max-w-2xl">
-            <h3 className="text-lg font-semibold mb-4">Upload Custom Glasses</h3>
-
-            {error && (
-                <div className="bg-red-50 border border-red-200 rounded p-3 mb-4 text-sm text-red-800 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                    <div>
-                        <p className="font-semibold">Background removal failed</p>
-                        <p>{error}</p>
-                    </div>
+        <div className="overflow-hidden rounded-lg border border-orange-100 bg-white shadow-xl shadow-orange-950/10">
+            <div className="flex flex-col gap-3 border-b border-slate-100 bg-gradient-to-r from-white via-orange-50/80 to-fuchsia-50/70 px-5 py-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-700">
+                        <Sparkles size={14} />
+                        Custom Glasses Upload
+                    </p>
+                    <h3 className="mt-1 text-xl font-semibold text-slate-950">
+                        Turn your own frame image into a live try-on cutout
+                    </h3>
                 </div>
-            )}
+                {fileName && (
+                    <span className="max-w-full truncate rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 md:max-w-[260px]">
+                        {fileName}
+                    </span>
+                )}
+            </div>
 
-            {!originalPreview ? (
-                <div
-                    onClick={() => fileInputRef.current?.click()}
-                    onDrop={handleDrop}
-                    onDragOver={(event) => event.preventDefault()}
-                    className="border-2 border-dashed border-gray-300 rounded-lg p-10 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition"
-                >
-                    <Upload className="w-10 h-10 mx-auto mb-3 text-gray-400" />
-                    <p className="font-semibold text-gray-700 mb-1">Click or drag to upload glasses photo</p>
-                    <p className="text-sm text-gray-500">Front-facing product images work best</p>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileSelect}
-                        className="hidden"
-                    />
-                </div>
-            ) : (
-                <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-5">
+                {error && (
+                    <div className="mb-4 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Original</p>
-                            <img
+                            <p className="font-semibold">Cutout failed</p>
+                            <p>{error}</p>
+                        </div>
+                    </div>
+                )}
+
+                {!originalPreview ? (
+                    <div
+                        onClick={() => fileInputRef.current?.click()}
+                        onDrop={handleDrop}
+                        onDragOver={(event) => event.preventDefault()}
+                        className="group flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-orange-300 bg-gradient-to-br from-orange-50/80 to-sky-50/70 p-8 text-center transition hover:border-orange-500"
+                    >
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-orange-700 shadow-sm transition group-hover:-translate-y-1">
+                            <Upload className="h-7 w-7" />
+                        </div>
+                        <p className="mt-4 text-lg font-semibold text-slate-950">
+                            Drop a front-facing glasses image
+                        </p>
+                        <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+                            Transparent PNGs apply instantly. Product photos on clean
+                            backgrounds are processed with the fast cutout path.
+                        </p>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileSelect}
+                            className="hidden"
+                        />
+                    </div>
+                ) : (
+                    <div className="space-y-5">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <PreviewFrame
+                                label="Original"
                                 src={originalPreview}
                                 alt="Original glasses upload"
-                                className="w-full rounded border border-gray-200 h-48 object-contain bg-gray-50"
+                                muted
                             />
-                        </div>
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
-                                {processedLabel}
-                            </p>
-                            {isProcessing ? (
-                                <div className="w-full rounded border border-gray-200 bg-gray-50 flex items-center justify-center h-48">
-                                    <div className="text-center text-gray-500">
-                                        <LoaderCircle className="w-8 h-8 animate-spin mx-auto mb-2" />
-                                        <p className="text-xs">{progress ? `${progress}%` : 'Preparing cutout'}</p>
+
+                            <div>
+                                <div className="mb-2 flex items-center justify-between gap-3">
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                                        {processedLabel}
+                                    </p>
+                                    {processedPreview && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                                            <CheckCircle size={13} />
+                                            Ready
+                                        </span>
+                                    )}
+                                </div>
+
+                                {isProcessing ? (
+                                    <div className="flex h-56 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
+                                        <div className="w-full max-w-xs text-center">
+                                            <LoaderCircle className="mx-auto mb-3 h-8 w-8 animate-spin text-orange-600" />
+                                            <p className="text-sm font-semibold text-slate-800">
+                                                Creating transparent cutout
+                                            </p>
+                                            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
+                                                <div
+                                                    className="h-full rounded-full bg-orange-500 transition-all"
+                                                    style={{ width: `${progress ?? 24}%` }}
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ) : processedPreview ? (
-                                <img
-                                    src={processedPreview}
-                                    alt="Glasses with transparent background"
-                                    className="w-full rounded border border-gray-200 h-48 object-contain"
-                                    style={{
-                                        background:
-                                            'repeating-conic-gradient(#d0d0d0 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px',
-                                    }}
-                                />
-                            ) : (
-                                <div className="w-full rounded border border-red-200 bg-red-50 flex items-center justify-center h-48 px-6 text-center text-sm text-red-700">
-                                    Upload another image or use a cleaner front-facing glasses photo.
-                                </div>
-                            )}
+                                ) : processedPreview ? (
+                                    <PreviewFrame
+                                        src={processedPreview}
+                                        alt="Glasses with transparent background"
+                                        checker
+                                    />
+                                ) : (
+                                    <div className="flex h-56 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-6 text-center text-sm text-rose-700">
+                                        Use a cleaner front-facing image for a sharper try-on cutout.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-3 sm:flex-row">
+                            <button
+                                onClick={handleApply}
+                                disabled={isProcessing || !processedPreview}
+                                className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300"
+                            >
+                                <CheckCircle className="h-4 w-4" />
+                                Apply to Live Try-On
+                            </button>
+                            <button
+                                onClick={handleClear}
+                                className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-rose-200 hover:text-rose-700 active:scale-[0.98]"
+                            >
+                                <X className="h-4 w-4" />
+                                Clear Upload
+                            </button>
                         </div>
                     </div>
+                )}
+            </div>
+        </div>
+    );
+}
 
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <button
-                            onClick={handleApply}
-                            disabled={isProcessing || !processedPreview}
-                            className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white font-semibold py-2 px-4 rounded transition flex items-center justify-center gap-2"
-                        >
-                            <CheckCircle className="w-4 h-4" />
-                            Apply to Try-On
-                        </button>
-                        <button
-                            onClick={handleClear}
-                            className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition flex items-center justify-center gap-2"
-                        >
-                            <X className="w-4 h-4" />
-                            Cancel
-                        </button>
-                    </div>
-                </div>
+function PreviewFrame({ label, src, alt, checker = false, muted = false }) {
+    return (
+        <div>
+            {label && (
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                    {label}
+                </p>
             )}
-
-            <div className="mt-5 bg-gray-50 rounded p-4 text-xs text-gray-600">
-                <p className="font-semibold mb-1">Tips for best results:</p>
-                <ul className="list-disc list-inside space-y-1">
-                    <li>Use a straight-on glasses image with the full frame visible</li>
-                    <li>Transparent PNG uploads apply instantly</li>
-                    <li>Plain white, gray, or neutral backgrounds are easiest to clean</li>
-                </ul>
+            <div
+                className={`flex h-56 items-center justify-center overflow-hidden rounded-lg border border-slate-200 ${
+                    muted ? 'bg-slate-50' : 'bg-white'
+                }`}
+                style={
+                    checker
+                        ? {
+                              background:
+                                  'repeating-conic-gradient(#dce7e4 0% 25%, #ffffff 0% 50%) 0 0 / 18px 18px',
+                          }
+                        : undefined
+                }
+            >
+                <img
+                    src={src}
+                    alt={alt}
+                    className="h-full w-full object-contain p-4"
+                />
             </div>
         </div>
     );

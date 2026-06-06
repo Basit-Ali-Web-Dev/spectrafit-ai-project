@@ -2,34 +2,33 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+    BadgeCheck,
     Camera,
     CameraOff,
+    ChevronRight,
     FlipHorizontal2,
     LoaderCircle,
+    ScanFace,
+    SlidersHorizontal,
     Sparkles,
+    Upload,
 } from "lucide-react";
+import dynamic from "next/dynamic";
+import ImageUploadPanel from "@/components/ImageUploadPanel";
 import { analyzeFaceLandmarks } from "@/lib/aiInsights";
 import { useTryOnStore } from "@/stores/useTryOnStore";
-import dynamic from 'next/dynamic';
 
-// Dynamically import 3D component to avoid SSR issues
-const VirtualTryOn3D = dynamic(() => import('@/components/VirtualTryOn3D'), {
+const VirtualTryOn3D = dynamic(() => import("@/components/VirtualTryOn3D"), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-full bg-gray-900 rounded-lg flex items-center justify-center">
-            <div className="text-center text-white">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-2"></div>
-                <p>Loading 3D Try-On...</p>
+        <div className="flex h-full w-full items-center justify-center bg-slate-950 text-white">
+            <div className="text-center">
+                <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                <p className="text-sm text-white/70">Preparing try-on studio</p>
             </div>
         </div>
     ),
 });
-import ImageUploadPanel from "@/components/ImageUploadPanel";
-
-const LEFT_OUTER_EYE = 33;
-const LEFT_INNER_EYE = 133;
-const RIGHT_INNER_EYE = 362;
-const RIGHT_OUTER_EYE = 263;
 
 const moneyFormatter = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -130,6 +129,20 @@ export default function VirtualTryOnBox() {
     const [errorMessage, setErrorMessage] = useState("");
     const [showUploadPanel, setShowUploadPanel] = useState(false);
 
+    const activeName = uploadedGlasses ? "Custom uploaded glasses" : selectedFrame?.name;
+    const activeDescription = uploadedGlasses
+        ? "Transparent cutout applied to the live try-on."
+        : selectedFrame?.recommendationSummary ?? selectedFrame?.description;
+    const activeCategory = uploadedGlasses
+        ? "Custom upload"
+        : selectedFrame?.category ?? "Frame";
+    const activeFit = uploadedGlasses
+        ? "Manual fit"
+        : selectedFrame?.fit ?? "Adaptive fit";
+    const activeShapes = uploadedGlasses
+        ? "Tune with fit controls"
+        : selectedFrame?.bestFaceShapes?.join(", ") ?? "Balanced";
+
     useEffect(() => {
         selectedFrameRef.current = selectedFrame;
     }, [selectedFrame]);
@@ -210,7 +223,6 @@ export default function VirtualTryOnBox() {
         return loadingDetectorRef.current;
     }, []);
 
-    // MediaPipe processing loop for 3D component
     const processFaceLandmarks = useCallback(async () => {
         if (!isRunningRef.current) {
             return;
@@ -240,7 +252,6 @@ export default function VirtualTryOnBox() {
             } else {
                 syncTrackingState("tracking");
 
-                // Update analysis for UI
                 const facialAnalysis = analyzeFaceLandmarks(
                     face,
                     video.videoWidth,
@@ -311,7 +322,6 @@ export default function VirtualTryOnBox() {
                 setCameraFacingMode(facingMode);
                 setErrorMessage("");
 
-                // Start MediaPipe processing
                 isRunningRef.current = true;
                 await ensureDetector();
                 processFaceLandmarks();
@@ -338,27 +348,6 @@ export default function VirtualTryOnBox() {
         await startCamera(nextFacingMode);
     }, [cameraFacingMode, startCamera, stopCamera]);
 
-    const captureFrame = useCallback(async () => {
-        const video = videoRef.current;
-        if (!video) return null;
-
-        try {
-            const canvas = document.createElement("canvas");
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const context = canvas.getContext("2d");
-
-            if (!context) return null;
-
-            context.drawImage(video, 0, 0);
-            return canvas.toDataURL("image/png");
-        } catch (error) {
-            console.error("Frame capture failed:", error);
-            return null;
-        }
-    }, []);
-
-    // Auto-start camera on mount
     useEffect(() => {
         startCamera();
         return () => {
@@ -367,154 +356,252 @@ export default function VirtualTryOnBox() {
     }, [startCamera, teardownCamera]);
 
     return (
-        <section className="relative bg-gradient-to-br from-slate-50 to-blue-50 py-12">
-            <div className="container mx-auto px-4">
-                <div className="max-w-6xl mx-auto">
-                    {/* Header */}
-                    <div className="text-center mb-8">
-                        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-                            Virtual Glasses Try-On
+        <section
+            id="virtual-try-on-stage"
+            className="spectra-grid relative overflow-hidden bg-slate-50 pt-10 pb-12"
+        >
+            <div className="mx-auto max-w-6xl px-5">
+                <div className="spectra-rise grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
+                    <div>
+                        <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-700 shadow-sm">
+                            <Sparkles size={14} />
+                            SpectraFit Studio
+                        </div>
+                        <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl">
+                            Try frames live, tune the fit, and preview your own glasses.
                         </h1>
-                        <p className="text-lg text-gray-600 mb-6">
-                            Experience glasses in 3D with full head rotation tracking
+                        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+                            A focused try-on workspace for comparing curated frames,
+                            applying custom uploads, and keeping every choice tied to
+                            fit-aware recommendations.
                         </p>
 
-                        {/* Upload Button */}
-                        <button
-                            onClick={() => setShowUploadPanel(!showUploadPanel)}
-                            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-                        >
-                            <Sparkles className="w-4 h-4" />
-                            Upload Custom Glasses
-                        </button>
+                        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                            <button
+                                onClick={() => setShowUploadPanel((value) => !value)}
+                                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-700/20 transition hover:bg-orange-600 active:scale-[0.98]"
+                            >
+                                <Upload size={18} />
+                                {showUploadPanel ? "Hide Custom Upload" : "Upload Custom Glasses"}
+                            </button>
+                            <button
+                                onClick={() =>
+                                    document
+                                        .getElementById("frame-library")
+                                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                                }
+                                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-orange-200 hover:text-orange-700 active:scale-[0.98]"
+                            >
+                                Browse Frames
+                                <ChevronRight size={18} />
+                            </button>
+                        </div>
                     </div>
 
-                    {/* Upload Panel */}
-                    {showUploadPanel && (
-                        <div className="mb-8">
-                            <ImageUploadPanel />
+                    <div className="rounded-lg border border-slate-200 bg-white/90 p-4 shadow-xl shadow-violet-950/10 backdrop-blur">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                            Studio Snapshot
+                        </p>
+                        <div className="mt-3 h-1.5 rounded-full bg-gradient-to-r from-orange-400 via-fuchsia-500 to-sky-400" />
+                        <div className="mt-4 space-y-3">
+                            <SnapshotRow label="Active frame" value={activeName} />
+                            <SnapshotRow label="Category" value={activeCategory} />
+                            <SnapshotRow label="Fit profile" value={activeFit} />
+                            <SnapshotRow label="Face match" value={activeShapes} />
                         </div>
-                    )}
+                    </div>
+                </div>
 
-                    {/* Main Try-On Area */}
-                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-                        <div className="relative aspect-video bg-gray-900">
-                            {/* Video Element — live camera feed */}
-                            <video
-                                ref={videoRef}
-                                className="absolute inset-0 w-full h-full object-cover"
-                                playsInline
-                                muted
-                                style={{
-                                    transform: cameraFacingMode === "user" ? "scaleX(-1)" : "none",
-                                    zIndex: 0,
-                                }}
+                {showUploadPanel && (
+                    <div className="spectra-rise mt-8">
+                        <ImageUploadPanel />
+                    </div>
+                )}
+
+                <div className="spectra-rise-delay mt-8 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl shadow-orange-950/10">
+                    <div className="flex flex-col gap-4 border-b border-slate-100 bg-white px-5 py-4 md:flex-row md:items-center md:justify-between">
+                        <div className="flex items-start gap-3">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+                                <ScanFace size={22} />
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                                    Live Try-On
+                                </p>
+                                <h2 className="text-xl font-semibold text-slate-950">{activeName}</h2>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                            <StatusPill
+                                label={
+                                    cameraState === "ready"
+                                        ? "Camera live"
+                                        : cameraState === "requesting"
+                                            ? "Starting camera"
+                                            : "Camera paused"
+                                }
+                                tone={cameraState === "ready" ? "success" : "neutral"}
+                            />
+                            <StatusPill
+                                label={
+                                    trackingState === "tracking"
+                                        ? "Face locked"
+                                        : trackingState === "searching"
+                                            ? "Finding face"
+                                            : "Tracking ready"
+                                }
+                                tone={trackingState === "tracking" ? "success" : "neutral"}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="relative aspect-video bg-slate-950">
+                        <video
+                            ref={videoRef}
+                            className="absolute inset-0 h-full w-full object-cover"
+                            playsInline
+                            muted
+                            style={{
+                                transform: cameraFacingMode === "user" ? "scaleX(-1)" : "none",
+                                zIndex: 0,
+                            }}
+                            width={1280}
+                            height={720}
+                        />
+
+                        {cameraState === "ready" && (
+                            <VirtualTryOn3D
+                                landmarksRef={latestFaceLandmarksRef}
                                 width={1280}
                                 height={720}
+                                mirrored={cameraFacingMode === "user"}
                             />
+                        )}
 
-                            {/* 3D glasses overlay — rendered on top of video */}
-                            {cameraState === "ready" && (
-                                <VirtualTryOn3D
-                                    landmarksRef={latestFaceLandmarksRef}
-                                    width={1280}
-                                    height={720}
-                                    mirrored={cameraFacingMode === "user"}
+                        <div className="absolute right-4 top-4 flex gap-2">
+                            {cameraState === "ready" ? (
+                                <IconButton
+                                    onClick={stopCamera}
+                                    title="Stop camera"
+                                    tone="danger"
+                                    icon={<CameraOff className="h-5 w-5" />}
+                                />
+                            ) : (
+                                <IconButton
+                                    onClick={() => startCamera()}
+                                    title="Start camera"
+                                    tone="success"
+                                    icon={<Camera className="h-5 w-5" />}
                                 />
                             )}
 
-                            {/* Camera Controls Overlay */}
-                            <div className="absolute top-4 right-4 flex gap-2">
-                                {cameraState === "ready" ? (
-                                    <button
-                                        onClick={stopCamera}
-                                        className="bg-red-600 hover:bg-red-700 text-white p-3 rounded-full transition"
-                                        title="Stop Camera"
-                                    >
-                                        <CameraOff className="w-5 h-5" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        onClick={() => startCamera()}
-                                        className="bg-green-600 hover:bg-green-700 text-white p-3 rounded-full transition"
-                                        title="Start Camera"
-                                    >
-                                        <Camera className="w-5 h-5" />
-                                    </button>
-                                )}
+                            <IconButton
+                                onClick={flipCamera}
+                                title="Flip camera"
+                                icon={<FlipHorizontal2 className="h-5 w-5" />}
+                            />
+                        </div>
 
-                                <button
-                                    onClick={flipCamera}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full transition"
-                                    title="Flip Camera"
-                                >
-                                    <FlipHorizontal2 className="w-5 h-5" />
-                                </button>
-                            </div>
-
-                            {/* Status Indicators */}
-                            <div className="absolute top-4 left-4 flex gap-2">
-                                {modelState === "loading" && (
-                                    <div className="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm flex items-center gap-1">
-                                        <LoaderCircle className="w-4 h-4 animate-spin" />
-                                        Loading AI Model
-                                    </div>
-                                )}
-
-                                {trackingState === "searching" && (
-                                    <div className="bg-orange-500 text-white px-3 py-1 rounded-full text-sm">
-                                        Searching for face...
-                                    </div>
-                                )}
-
-                                {trackingState === "tracking" && (
-                                    <div className="bg-green-500 text-white px-3 py-1 rounded-full text-sm">
-                                        Face detected
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Error Message */}
-                            {errorMessage && (
-                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                    <div className="bg-white rounded-lg p-6 max-w-md text-center">
-                                        <p className="text-red-600 font-semibold mb-2">Camera Error</p>
-                                        <p className="text-gray-600 mb-4">{errorMessage}</p>
-                                        <button
-                                            onClick={() => startCamera()}
-                                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition"
-                                        >
-                                            Try Again
-                                        </button>
-                                    </div>
+                        <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                            {modelState === "loading" && (
+                                <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800">
+                                    <LoaderCircle className="h-4 w-4 animate-spin text-orange-600" />
+                                    Loading face model
+                                </div>
+                            )}
+                            {trackingState === "searching" && (
+                                <div className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800">
+                                    Aligning frame
+                                </div>
+                            )}
+                            {trackingState === "tracking" && (
+                                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white">
+                                    <BadgeCheck size={14} />
+                                    Fit synced
                                 </div>
                             )}
                         </div>
 
-                        {/* Frame Info */}
-                        <div className="p-6 bg-gray-50 border-t">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <h3 className="font-semibold text-gray-900">
-                                        {uploadedGlasses ? "Custom Glasses" : selectedFrame?.name}
-                                    </h3>
-                                    <p className="text-sm text-gray-600">
-                                        {uploadedGlasses ? "Uploaded by you" : selectedFrame?.description}
-                                    </p>
+                        {errorMessage && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-slate-950/70 p-5">
+                                <div className="max-w-md rounded-lg bg-white p-6 text-center shadow-xl">
+                                    <p className="font-semibold text-slate-950">Camera Error</p>
+                                    <p className="mt-2 text-sm leading-6 text-slate-600">{errorMessage}</p>
+                                    <button
+                                        onClick={() => startCamera()}
+                                        className="mt-5 inline-flex cursor-pointer items-center justify-center rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600"
+                                    >
+                                        Try Again
+                                    </button>
                                 </div>
-                                {selectedFrame?.price && (
-                                    <div className="text-right">
-                                        <p className="font-semibold text-gray-900">
-                                            {moneyFormatter.format(selectedFrame.price)}
-                                        </p>
-                                        <p className="text-sm text-gray-600">Starting price</p>
-                                    </div>
-                                )}
                             </div>
+                        )}
+                    </div>
+
+                    <div className="grid gap-4 bg-white px-5 py-5 md:grid-cols-[1fr_auto] md:items-center">
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">
+                                Now trying
+                            </p>
+                            <h3 className="mt-1 text-lg font-semibold text-slate-950">{activeName}</h3>
+                            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+                                {activeDescription}
+                            </p>
                         </div>
+                        {!uploadedGlasses && selectedFrame?.price && (
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-right">
+                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                                    Starting at
+                                </p>
+                                <p className="text-xl font-bold text-slate-950">
+                                    {moneyFormatter.format(selectedFrame.price)}
+                                </p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
         </section>
+    );
+}
+
+function SnapshotRow({ label, value }) {
+    return (
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className="max-w-[190px] text-right text-sm font-semibold text-slate-900">{value}</p>
+        </div>
+    );
+}
+
+function StatusPill({ label, tone }) {
+    const toneClass =
+        tone === "success"
+            ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+            : "bg-slate-50 text-slate-600 border-slate-200";
+
+    return (
+        <span className={`rounded-full border px-3 py-1 ${toneClass}`}>
+            {label}
+        </span>
+    );
+}
+
+function IconButton({ icon, title, onClick, tone = "neutral" }) {
+    const toneClass =
+        tone === "danger"
+            ? "bg-rose-500 text-white hover:bg-rose-600"
+            : tone === "success"
+                ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                : "bg-white/90 text-slate-800 hover:bg-white";
+
+    return (
+        <button
+            onClick={onClick}
+            title={title}
+            className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full shadow-lg transition active:scale-95 ${toneClass}`}
+        >
+            {icon}
+        </button>
     );
 }

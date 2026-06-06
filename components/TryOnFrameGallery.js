@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
-  Upload,
 } from "lucide-react";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { useTryOnStore } from "@/stores/useTryOnStore";
@@ -21,11 +20,76 @@ const moneyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
+const FRAME_ACCENTS = {
+  "aviator-air": {
+    card: "hover:shadow-amber-950/10",
+    selected: "border-orange-500 ring-2 ring-orange-500/20",
+    media: "from-white via-amber-50 to-orange-100",
+    selectedBadge: "bg-orange-500",
+    category: "bg-orange-50 text-orange-700",
+    faceChip: "bg-sky-50 text-sky-700",
+    occasionChip: "bg-amber-50 text-amber-700",
+  },
+  "wayfarer-core": {
+    card: "hover:shadow-sky-950/10",
+    selected: "border-sky-500 ring-2 ring-sky-500/20",
+    media: "from-white via-sky-50 to-cyan-100",
+    selectedBadge: "bg-sky-500",
+    category: "bg-sky-50 text-sky-700",
+    faceChip: "bg-indigo-50 text-indigo-700",
+    occasionChip: "bg-cyan-50 text-cyan-700",
+  },
+  "round-studio": {
+    card: "hover:shadow-fuchsia-950/10",
+    selected: "border-fuchsia-500 ring-2 ring-fuchsia-500/20",
+    media: "from-white via-fuchsia-50 to-pink-100",
+    selectedBadge: "bg-fuchsia-500",
+    category: "bg-fuchsia-50 text-fuchsia-700",
+    faceChip: "bg-violet-50 text-violet-700",
+    occasionChip: "bg-pink-50 text-pink-700",
+  },
+  "square-focus": {
+    card: "hover:shadow-blue-950/10",
+    selected: "border-blue-500 ring-2 ring-blue-500/20",
+    media: "from-white via-blue-50 to-indigo-100",
+    selectedBadge: "bg-blue-500",
+    category: "bg-blue-50 text-blue-700",
+    faceChip: "bg-cyan-50 text-cyan-700",
+    occasionChip: "bg-indigo-50 text-indigo-700",
+  },
+  "cateye-muse": {
+    card: "hover:shadow-rose-950/10",
+    selected: "border-rose-500 ring-2 ring-rose-500/20",
+    media: "from-white via-rose-50 to-fuchsia-100",
+    selectedBadge: "bg-rose-500",
+    category: "bg-rose-50 text-rose-700",
+    faceChip: "bg-pink-50 text-pink-700",
+    occasionChip: "bg-fuchsia-50 text-fuchsia-700",
+  },
+  "luxury-line": {
+    card: "hover:shadow-violet-950/10",
+    selected: "border-violet-500 ring-2 ring-violet-500/20",
+    media: "from-white via-violet-50 to-slate-100",
+    selectedBadge: "bg-violet-500",
+    category: "bg-violet-50 text-violet-700",
+    faceChip: "bg-slate-100 text-slate-700",
+    occasionChip: "bg-purple-50 text-purple-700",
+  },
+  default: {
+    card: "hover:shadow-orange-950/10",
+    selected: "border-orange-500 ring-2 ring-orange-500/20",
+    media: "from-white via-orange-50 to-amber-100",
+    selectedBadge: "bg-orange-500",
+    category: "bg-orange-50 text-orange-700",
+    faceChip: "bg-slate-100 text-slate-700",
+    occasionChip: "bg-fuchsia-50 text-fuchsia-700",
+  },
+};
+
 export default function TryOnFrameGallery() {
   const frames = useTryOnStore((state) => state.frames);
   const selectedFrameId = useTryOnStore((state) => state.selectedFrameId);
   const setSelectedFrame = useTryOnStore((state) => state.setSelectedFrame);
-  const addCustomFrame = useTryOnStore((state) => state.addCustomFrame);
   const addToCart = useAddToCart();
 
   useEffect(() => {
@@ -46,52 +110,28 @@ export default function TryOnFrameGallery() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleUpload = (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    addCustomFrame(file);
-    event.target.value = "";
-    document
-      .getElementById("virtual-try-on-stage")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
-    <section className="w-full bg-[#eef6f9] py-14">
+    <section id="frame-library" className="w-full bg-slate-50 py-12">
       <div className="mx-auto max-w-6xl px-5">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#1f6f8b]">
-              Curated Frame Library
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">
+              Frame Library
             </p>
             <h3 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-slate-950">
-              Choose a frame with recommendation-ready product details
+              Curated frames built for better try-on decisions
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-              Each frame now includes style family, fit, lens type, material,
-              best face shapes, and use cases so the try-on and AI insights can
-              recommend with better context.
+              Compare shape, fit, lens profile, and face-shape matches before
+              jumping back into the live studio.
             </p>
           </div>
 
-          <label
-            htmlFor="custom-frame-upload"
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1f6f8b] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#175469] active:scale-[0.98]"
-          >
-            <Upload size={17} />
-            Upload Custom Frame
-          </label>
-          <input
-            id="custom-frame-upload"
-            type="file"
-            accept="image/png,image/svg+xml,image/webp,image/jpeg"
-            className="hidden"
-            onChange={handleUpload}
-          />
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+            <LibraryStat value="6" label="Frames" />
+            <LibraryStat value="3D" label="Preview" />
+            <LibraryStat value="AI" label="Matched" />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -105,17 +145,16 @@ export default function TryOnFrameGallery() {
                 : "Custom upload";
             const faceShapes = frame.bestFaceShapes?.slice(0, 3) ?? ["Custom"];
             const occasions = frame.occasions?.slice(0, 2) ?? [frame.tag];
+            const accent = FRAME_ACCENTS[frame.id] ?? FRAME_ACCENTS.default;
 
             return (
               <article
                 key={frame.id}
-                className={`group flex min-h-[560px] flex-col overflow-hidden rounded-lg border bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl ${
-                  isSelected
-                    ? "border-[#1f6f8b] ring-2 ring-[#1f6f8b]/20"
-                    : "border-slate-200"
+                className={`group flex min-h-[560px] flex-col overflow-hidden rounded-lg border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl ${accent.card} ${
+                  isSelected ? accent.selected : "border-slate-200"
                 }`}
               >
-                <div className="relative h-56 overflow-hidden bg-gradient-to-br from-slate-50 via-[#eef6f9] to-white">
+                <div className={`relative h-56 overflow-hidden bg-gradient-to-br ${accent.media}`}>
                   {frame.glbSrc ? (
                     <model-viewer
                       src={frame.glbSrc}
@@ -139,11 +178,11 @@ export default function TryOnFrameGallery() {
                   )}
 
                   <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                    <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${accent.category}`}>
                       {frame.category}
                     </span>
                     {isSelected && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1f6f8b] px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                      <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm ${accent.selectedBadge}`}>
                         <BadgeCheck size={13} />
                         Selected
                       </span>
@@ -196,7 +235,7 @@ export default function TryOnFrameGallery() {
                       {faceShapes.map((shape) => (
                         <span
                           key={shape}
-                          className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"
+                          className={`rounded-full px-3 py-1 text-xs font-medium ${accent.faceChip}`}
                         >
                           {shape}
                         </span>
@@ -213,7 +252,7 @@ export default function TryOnFrameGallery() {
                       {occasions.map((occasion) => (
                         <span
                           key={occasion}
-                          className="rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700"
+                          className={`rounded-full px-3 py-1 text-xs font-medium ${accent.occasionChip}`}
                         >
                           {occasion}
                         </span>
@@ -226,7 +265,7 @@ export default function TryOnFrameGallery() {
                       onClick={() => handleTryOn(frame.id)}
                       className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition active:scale-[0.98] ${
                         isSelected
-                          ? "bg-[#1f6f8b] text-white hover:bg-[#175469]"
+                          ? "bg-orange-500 text-white hover:bg-orange-600"
                           : "bg-slate-950 text-white hover:bg-slate-800"
                       }`}
                     >
@@ -243,10 +282,10 @@ export default function TryOnFrameGallery() {
                           image: frame.previewSrc ?? frame.assetSrc,
                         })
                       }
-                      disabled={!isPurchasable}
-                      className={`inline-flex min-h-11 w-12 items-center justify-center rounded-lg transition active:scale-[0.98] ${
-                        isPurchasable
-                          ? "cursor-pointer bg-emerald-500 text-white hover:bg-emerald-600"
+                        disabled={!isPurchasable}
+                        className={`inline-flex min-h-11 w-12 items-center justify-center rounded-lg transition active:scale-[0.98] ${
+                          isPurchasable
+                          ? "cursor-pointer bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-700/20 hover:from-fuchsia-600 hover:to-violet-700"
                           : "cursor-not-allowed bg-slate-200 text-slate-400"
                       }`}
                       title={isPurchasable ? "Add to cart" : "Custom frames cannot be purchased"}
@@ -261,6 +300,17 @@ export default function TryOnFrameGallery() {
         </div>
       </div>
     </section>
+  );
+}
+
+function LibraryStat({ value, label }) {
+  return (
+    <div className="min-w-20 rounded-md px-3 py-2 text-center">
+      <p className="text-lg font-bold text-slate-950">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        {label}
+      </p>
+    </div>
   );
 }
 
