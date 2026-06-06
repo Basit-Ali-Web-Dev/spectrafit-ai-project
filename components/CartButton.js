@@ -1,4 +1,6 @@
 "use client";
+
+import { ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/stores/useCartStore";
 import CartPanel from "./CartPanel";
 
@@ -9,15 +11,14 @@ export default function CartButton() {
 
   return (
     <>
-      {/* Cart Icon */}
       <button
         onClick={openCart}
-        className="fixed top-6 right-6 z-50 bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-full shadow-lg transition"
+        className="fixed right-6 top-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-orange-500 text-white shadow-lg transition hover:bg-orange-600 active:scale-95"
+        title="Open cart"
       >
-        🛒
+        <ShoppingCart size={22} />
       </button>
 
-      {/* Slide Panel */}
       <CartPanel open={open} onClose={closeCart} />
     </>
   );
