@@ -13,6 +13,8 @@ export default function VirtualTryOn3D({ landmarksRef, width = 1280, height = 72
     const adjustmentsRef    = useRef({ size: 1, offsetX: 0, offsetY: 0, rotation: 0 });
     const frameIdRef        = useRef(null);   // currently selected preset frame id
     const uploadedUrlRef    = useRef(null);   // uploaded glasses object-URL (null = use GLB)
+    const uploadedTextureKeyRef = useRef(null);
+    const uploadedAspectRef = useRef(null);
     const smoothedQuatRef   = useRef(new THREE.Quaternion());
 
     // Three.js scene objects
@@ -29,13 +31,21 @@ export default function VirtualTryOn3D({ landmarksRef, width = 1280, height = 72
 
     useEffect(() => { adjustmentsRef.current  = adjustments; },      [adjustments]);
     useEffect(() => { frameIdRef.current      = selectedFrameId; },  [selectedFrameId]);
-    useEffect(() => { uploadedUrlRef.current  = uploadedGlasses?.url ?? null; }, [uploadedGlasses]);
+    useEffect(() => {
+        uploadedUrlRef.current = uploadedGlasses?.url ?? null;
+        uploadedTextureKeyRef.current = uploadedGlasses?.textureKey ?? uploadedGlasses?.url ?? null;
+        uploadedAspectRef.current =
+            uploadedGlasses?.width && uploadedGlasses?.height
+                ? uploadedGlasses.height / uploadedGlasses.width
+                : null;
+    }, [uploadedGlasses]);
 
     // Load uploaded image into the plane texture whenever it changes
     useEffect(() => {
         if (!uploadedGlasses?.url || !planeMeshRef.current) return;
+        const textureKey = uploadedGlasses.textureKey ?? uploadedGlasses.url;
         const frame = {
-            id: 'uploaded',
+            id: textureKey,
             assetSrc: uploadedGlasses.url,
             frameWidthMultiplier: 2.4,
             verticalOffsetMultiplier: 0.12,
@@ -91,6 +101,11 @@ export default function VirtualTryOn3D({ landmarksRef, width = 1280, height = 72
         plane.visible = false;
         scene.add(plane);
         planeMeshRef.current = plane;
+
+        const textureCacheMap = textureCache.current;
+        const textureAspectMap = textureAspectRef.current;
+        const gltfCacheMap = gltfCacheRef.current;
+        const gltfLoadingSet = gltfLoadingRef.current;
 
         // ── Animation loop ─────────────────────────────────────────────────
         const loader = new GLTFLoader();
@@ -205,7 +220,9 @@ export default function VirtualTryOn3D({ landmarksRef, width = 1280, height = 72
             // ── Position & scale ──────────────────────────────────────────
             if (isUpload) {
                 const glassesW = ipdWorld * 1.8 * userScale;
-                const lensAR   = textureAspectRef.current.get('uploaded')
+                const uploadedTextureKey = uploadedTextureKeyRef.current;
+                const lensAR = textureAspectRef.current.get(uploadedTextureKey)
+                    ?? uploadedAspectRef.current
                     ?? 0.356;
                 plane.position.set(wx + offX, wy + offY, 0.1);
                 plane.scale.set(glassesW, glassesW * lensAR, 1);
@@ -228,14 +245,14 @@ export default function VirtualTryOn3D({ landmarksRef, width = 1280, height = 72
 
         return () => {
             cancelAnimationFrame(animId);
-            for (const tex of textureCache.current.values()) tex.dispose();
-            textureCache.current.clear();
-            textureAspectRef.current.clear();
-            for (const { group: pivot } of gltfCacheRef.current.values()) {
+            for (const tex of textureCacheMap.values()) tex.dispose();
+            textureCacheMap.clear();
+            textureAspectMap.clear();
+            for (const { group: pivot } of gltfCacheMap.values()) {
                 pivot.traverse((c) => { if (c.isMesh) { c.material.dispose(); c.geometry?.dispose(); } });
             }
-            gltfCacheRef.current.clear();
-            gltfLoadingRef.current.clear();
+            gltfCacheMap.clear();
+            gltfLoadingSet.clear();
             planeMat.dispose();
             planeGeo.dispose();
             renderer.dispose();
