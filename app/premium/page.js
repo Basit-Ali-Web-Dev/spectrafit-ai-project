@@ -107,7 +107,7 @@ export default function PremiumPage() {
         </div>
       </section>
 
-      <section className="bg-white py-14 text-slate-950">
+      <section className="border-t border-white/10 bg-slate-950 py-14 text-white">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
@@ -119,12 +119,15 @@ export default function PremiumPage() {
           </div>
           <div className="grid gap-4 md:grid-cols-4">
             {PREMIUM_FEATURES.map(({ title, desc, Icon }) => (
-              <div key={title} className="rounded-lg border border-slate-200 bg-slate-50 p-5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+              <div
+                key={title}
+                className="rounded-lg border border-white/10 bg-white/5 p-5 transition hover:-translate-y-1 hover:bg-white/10"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                   <Icon size={20} />
                 </div>
                 <h3 className="mt-5 text-base font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
               </div>
             ))}
           </div>

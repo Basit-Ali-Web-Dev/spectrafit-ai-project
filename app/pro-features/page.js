@@ -119,9 +119,9 @@ export default function ProFeaturesPage() {
         </div>
       </section>
 
-      <section className="bg-white py-14 text-slate-950">
+      <section className="border-t border-white/10 bg-slate-950 py-14 text-white">
         <div className="mx-auto max-w-6xl px-5">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-8">
+          <div className="rounded-lg border border-white/10 bg-white/5 p-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
@@ -131,8 +131,8 @@ export default function ProFeaturesPage() {
                   Designed for opticians, stylists, and product teams.
                 </h2>
               </div>
-              <div className="flex items-center gap-3 rounded-lg bg-white p-4 text-sm text-slate-600">
-                <ShieldCheck size={20} className="text-cyan-700" />
+              <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+                <ShieldCheck size={20} className="text-cyan-300" />
                 Browser-first camera workflow
               </div>
             </div>

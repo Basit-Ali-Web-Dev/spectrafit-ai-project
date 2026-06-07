@@ -135,7 +135,7 @@ export default function ShareYourLook() {
         </div>
       </section>
 
-      <section className="bg-white py-14 text-slate-950">
+      <section className="border-t border-white/10 bg-slate-950 py-14 text-white">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
@@ -158,12 +158,12 @@ export default function ShareYourLook() {
 
 function SocialMetric({ Icon, title, desc }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
-      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+    <div className="rounded-lg border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:bg-white/10">
+      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
         <Icon size={20} />
       </div>
       <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
     </div>
   );
 }
