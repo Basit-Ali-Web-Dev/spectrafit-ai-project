@@ -197,23 +197,6 @@ export default function HomePage() {
               <HomeHeroModel />
             </div>
 
-            <div className="absolute right-0 top-8 hidden w-52 rounded-lg border border-white/10 bg-white/10 p-4 text-sm text-white shadow-xl backdrop-blur md:block">
-              <p className="font-semibold">Fit signal</p>
-              <div className="mt-3 h-2 rounded-full bg-white/15">
-                <div className="h-full w-[86%] rounded-full bg-cyan-400" />
-              </div>
-              <p className="mt-2 text-xs text-slate-300">Bridge and eye-line alignment</p>
-            </div>
-
-            <div className="absolute bottom-8 left-0 hidden w-56 rounded-lg border border-white/10 bg-white/10 p-4 text-sm text-white shadow-xl backdrop-blur md:block">
-              <p className="font-semibold">Recommendation pulse</p>
-              <div className="mt-3 flex gap-1">
-                <span className="h-9 flex-1 rounded bg-orange-400" />
-                <span className="h-14 flex-1 rounded bg-fuchsia-400" />
-                <span className="h-11 flex-1 rounded bg-cyan-400" />
-                <span className="h-16 flex-1 rounded bg-violet-400" />
-              </div>
-            </div>
           </div>
         </div>
       </section>
