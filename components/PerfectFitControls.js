@@ -75,15 +75,15 @@ export default function PerfectFitControls() {
   );
 
   return (
-    <section className="w-full bg-slate-50 py-8">
+    <section className="w-full bg-slate-950 py-8 text-white">
       <div className="mx-auto max-w-6xl px-5">
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl shadow-orange-950/10">
+        <div className="overflow-hidden rounded-lg border border-white/10 bg-slate-900 shadow-xl shadow-slate-950/30">
           <button
-            className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-orange-50/60"
+            className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-white/5"
             onClick={() => setOpen((value) => !value)}
           >
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                 <SlidersHorizontal size={23} />
               </div>
 
@@ -91,14 +91,14 @@ export default function PerfectFitControls() {
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">
                   Fit Control Dock
                 </p>
-                <h3 className="mt-1 text-xl font-semibold text-slate-950">
+                <h3 className="mt-1 text-xl font-semibold text-white">
                   {selectedFrame?.name ?? "Selected frame"}
                 </h3>
               </div>
             </div>
 
             <ChevronDown
-              className={`shrink-0 text-slate-500 transition-transform ${
+              className={`shrink-0 text-slate-400 transition-transform ${
                 open ? "rotate-180" : ""
               }`}
             />
@@ -113,7 +113,7 @@ export default function PerfectFitControls() {
                 transition={{ duration: 0.28, ease: "easeOut" }}
                 className="overflow-hidden"
               >
-                <div className="border-t border-slate-100 p-5">
+                <div className="border-t border-white/10 p-5">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {CONTROLS.map((control) => (
                       <Slider
@@ -129,7 +129,7 @@ export default function PerfectFitControls() {
 
                   <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
                         Fit presets
                       </p>
                       <div className="mt-3 grid grid-cols-3 gap-3">
@@ -156,7 +156,7 @@ export default function PerfectFitControls() {
 
                     <button
                       onClick={resetAdjustments}
-                      className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 active:scale-[0.98]"
+                      className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]"
                     >
                       <RotateCcw size={16} />
                       Reset Fit
@@ -176,13 +176,13 @@ function Slider({ control, value, onChange }) {
   const { Icon, label, min, max, step, formatValue, tone, accent } = control;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-orange-200 hover:bg-white">
+    <div className="rounded-lg border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-semibold text-slate-800">
+        <div className="flex items-center gap-2 font-semibold text-slate-100">
           <Icon size={18} className={tone} />
           {label}
         </div>
-        <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm">
+        <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-slate-100 shadow-sm">
           {formatValue(value)}
         </span>
       </div>
@@ -207,7 +207,7 @@ function PresetButton({ active, onClick, children }) {
       className={`min-h-10 cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition active:scale-[0.98] ${
         active
           ? "bg-orange-500 text-white shadow-lg shadow-orange-700/20"
-          : "border border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:text-orange-700"
+          : "border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
       }`}
     >
       {children}

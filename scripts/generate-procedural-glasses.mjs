@@ -373,11 +373,19 @@ function makeSpectraAvatar() {
   addSphere(group, "shoulders", [0, -0.72, -0.06], [0.72, 0.22, 0.22], white, 32);
   addSphere(group, "orange collar glow", [0, -0.55, 0.02], [0.34, 0.06, 0.06], orange, 24);
 
-  addRectangleLens(group, "left avatar", -0.18, 0.22, 0.13, cyan, black, 0.018);
-  addRectangleLens(group, "right avatar", 0.18, 0.22, 0.13, cyan, black, 0.018);
-  addCylinderBetween(group, "avatar glasses bridge", [-0.06, 0.16, 0.43], [0.06, 0.16, 0.43], 0.012, black);
-  addCylinderBetween(group, "left avatar temple", [-0.3, 0.18, 0.4], [-0.47, 0.2, 0.18], 0.012, black);
-  addCylinderBetween(group, "right avatar temple", [0.3, 0.18, 0.4], [0.47, 0.2, 0.18], 0.012, black);
+  addBox(group, "left avatar lens", [-0.18, 0.18, 0.43], [0.24, 0.14, 0.014], cyan);
+  addBox(group, "right avatar lens", [0.18, 0.18, 0.43], [0.24, 0.14, 0.014], cyan);
+  addBox(group, "left avatar top rim", [-0.18, 0.255, 0.44], [0.28, 0.018, 0.034], black);
+  addBox(group, "right avatar top rim", [0.18, 0.255, 0.44], [0.28, 0.018, 0.034], black);
+  addBox(group, "left avatar bottom rim", [-0.18, 0.105, 0.44], [0.28, 0.018, 0.034], black);
+  addBox(group, "right avatar bottom rim", [0.18, 0.105, 0.44], [0.28, 0.018, 0.034], black);
+  addBox(group, "left avatar outer rim", [-0.325, 0.18, 0.44], [0.018, 0.16, 0.034], black);
+  addBox(group, "right avatar outer rim", [0.325, 0.18, 0.44], [0.018, 0.16, 0.034], black);
+  addBox(group, "left avatar inner rim", [-0.035, 0.18, 0.44], [0.018, 0.16, 0.034], black);
+  addBox(group, "right avatar inner rim", [0.035, 0.18, 0.44], [0.018, 0.16, 0.034], black);
+  addCylinderBetween(group, "avatar glasses bridge", [-0.04, 0.18, 0.455], [0.04, 0.18, 0.455], 0.012, black);
+  addCylinderBetween(group, "left avatar temple", [-0.33, 0.2, 0.42], [-0.48, 0.2, 0.14], 0.014, black);
+  addCylinderBetween(group, "right avatar temple", [0.33, 0.2, 0.42], [0.48, 0.2, 0.14], 0.014, black);
 
   addCylinderBetween(group, "left scan rail", [-0.62, 0.58, -0.16], [-0.18, 0.74, -0.18], 0.012, cyan);
   addCylinderBetween(group, "right scan rail", [0.18, 0.74, -0.18], [0.62, 0.58, -0.16], 0.012, cyan);

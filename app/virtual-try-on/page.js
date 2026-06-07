@@ -5,7 +5,7 @@ import VirtualTryOnBox from "@/components/VirtualTryOnBox";
 
 export default function VirtualTryOnPage() {
   return (
-    <main className="bg-slate-50 text-slate-950">
+    <main className="bg-slate-950 text-white">
       <VirtualTryOnBox />
       <PerfectFitControls />
       <TryOnFrameGallery />

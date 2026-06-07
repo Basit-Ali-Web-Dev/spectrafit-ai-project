@@ -358,19 +358,21 @@ export default function VirtualTryOnBox() {
     return (
         <section
             id="virtual-try-on-stage"
-            className="spectra-grid relative overflow-hidden bg-slate-50 pt-10 pb-12"
+            className="relative overflow-hidden bg-slate-950 pt-10 pb-12 text-white"
         >
-            <div className="mx-auto max-w-6xl px-5">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_12%,rgba(249,115,22,0.24),transparent_28%),radial-gradient(circle_at_16%_72%,rgba(217,70,239,0.14),transparent_30%),linear-gradient(135deg,#020617_0%,#111827_58%,#1e1b4b_100%)]" />
+            <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:48px_48px]" />
+            <div className="relative mx-auto max-w-6xl px-5">
                 <div className="spectra-rise grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
                     <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-700 shadow-sm">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-200 shadow-sm backdrop-blur">
                             <Sparkles size={14} />
                             SpectraFit Studio
                         </div>
-                        <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl">
+                        <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-5xl">
                             Try frames live, tune the fit, and preview your own glasses.
                         </h1>
-                        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+                        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
                             A focused try-on workspace for comparing curated frames,
                             applying custom uploads, and keeping every choice tied to
                             fit-aware recommendations.
@@ -390,7 +392,7 @@ export default function VirtualTryOnBox() {
                                         .getElementById("frame-library")
                                         ?.scrollIntoView({ behavior: "smooth", block: "start" })
                                 }
-                                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-orange-200 hover:text-orange-700 active:scale-[0.98]"
+                                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/15 active:scale-[0.98]"
                             >
                                 Browse Frames
                                 <ChevronRight size={18} />
@@ -398,8 +400,8 @@ export default function VirtualTryOnBox() {
                         </div>
                     </div>
 
-                    <div className="rounded-lg border border-slate-200 bg-white/90 p-4 shadow-xl shadow-violet-950/10 backdrop-blur">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                    <div className="rounded-lg border border-white/10 bg-white/10 p-4 shadow-xl shadow-slate-950/30 backdrop-blur">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
                             Studio Snapshot
                         </p>
                         <div className="mt-3 h-1.5 rounded-full bg-gradient-to-r from-orange-400 via-fuchsia-500 to-sky-400" />
@@ -418,17 +420,17 @@ export default function VirtualTryOnBox() {
                     </div>
                 )}
 
-                <div className="spectra-rise-delay mt-8 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl shadow-orange-950/10">
-                    <div className="flex flex-col gap-4 border-b border-slate-100 bg-white px-5 py-4 md:flex-row md:items-center md:justify-between">
+                <div className="spectra-rise-delay mt-8 overflow-hidden rounded-lg border border-white/10 bg-slate-900 shadow-2xl shadow-slate-950/40">
+                    <div className="flex flex-col gap-4 border-b border-white/10 bg-slate-900 px-5 py-4 md:flex-row md:items-center md:justify-between">
                         <div className="flex items-start gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                                 <ScanFace size={22} />
                             </div>
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
                                     Live Try-On
                                 </p>
-                                <h2 className="text-xl font-semibold text-slate-950">{activeName}</h2>
+                                <h2 className="text-xl font-semibold text-white">{activeName}</h2>
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2 text-xs font-semibold">
@@ -538,22 +540,22 @@ export default function VirtualTryOnBox() {
                         )}
                     </div>
 
-                    <div className="grid gap-4 bg-white px-5 py-5 md:grid-cols-[1fr_auto] md:items-center">
+                    <div className="grid gap-4 bg-slate-900 px-5 py-5 md:grid-cols-[1fr_auto] md:items-center">
                         <div>
                             <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">
                                 Now trying
                             </p>
-                            <h3 className="mt-1 text-lg font-semibold text-slate-950">{activeName}</h3>
-                            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+                            <h3 className="mt-1 text-lg font-semibold text-white">{activeName}</h3>
+                            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">
                                 {activeDescription}
                             </p>
                         </div>
                         {!uploadedGlasses && selectedFrame?.price && (
-                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-right">
-                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-right">
+                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
                                     Starting at
                                 </p>
-                                <p className="text-xl font-bold text-slate-950">
+                                <p className="text-xl font-bold text-white">
                                     {moneyFormatter.format(selectedFrame.price)}
                                 </p>
                             </div>
@@ -567,9 +569,9 @@ export default function VirtualTryOnBox() {
 
 function SnapshotRow({ label, value }) {
     return (
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-            <p className="text-sm text-slate-500">{label}</p>
-            <p className="max-w-[190px] text-right text-sm font-semibold text-slate-900">{value}</p>
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3 last:border-0 last:pb-0">
+            <p className="text-sm text-slate-400">{label}</p>
+            <p className="max-w-[190px] text-right text-sm font-semibold text-white">{value}</p>
         </div>
     );
 }
@@ -577,8 +579,8 @@ function SnapshotRow({ label, value }) {
 function StatusPill({ label, tone }) {
     const toneClass =
         tone === "success"
-            ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-            : "bg-slate-50 text-slate-600 border-slate-200";
+            ? "bg-emerald-500/15 text-emerald-200 border-emerald-400/20"
+            : "bg-white/5 text-slate-300 border-white/10";
 
     return (
         <span className={`rounded-full border px-3 py-1 ${toneClass}`}>

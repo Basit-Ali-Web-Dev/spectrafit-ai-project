@@ -152,7 +152,7 @@ const FAQS = [
 
 export default function HomePage() {
   return (
-    <main className="overflow-x-hidden bg-slate-50 text-slate-950">
+    <main className="overflow-x-hidden bg-slate-950 text-white">
       <section className="relative isolate min-h-[calc(100vh-74px)] overflow-hidden border-b border-slate-200 bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(249,115,22,0.35),transparent_28%),radial-gradient(circle_at_88%_70%,rgba(217,70,239,0.22),transparent_26%),linear-gradient(135deg,#020617_0%,#111827_48%,#172554_100%)]" />
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:56px_56px]" />
@@ -191,9 +191,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative min-h-[420px] lg:min-h-[560px]">
+          <div className="relative min-h-[360px] lg:min-h-[500px]">
             <div className="absolute inset-0 rounded-full bg-orange-500/20 blur-3xl" />
-            <div className="absolute left-1/2 top-1/2 h-[620px] w-[620px] max-w-[118vw] -translate-x-1/2 -translate-y-1/2">
+            <div className="absolute left-1/2 top-1/2 h-[360px] w-[360px] max-w-[86vw] -translate-x-1/2 -translate-y-1/2 lg:h-[460px] lg:w-[460px]">
               <HomeHeroModel />
             </div>
 
@@ -218,16 +218,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-white py-8">
+      <section className="border-b border-white/10 bg-slate-950 py-8">
         <div className="mx-auto max-w-6xl px-5">
-          <p className="text-center text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-center text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
             Built for modern eyewear journeys
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {AUDIENCES.map((audience) => (
               <span
                 key={audience}
-                className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700"
+                className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200"
               >
                 {audience}
               </span>
@@ -236,34 +236,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-12">
+      <section className="bg-slate-950 py-12">
         <div className="mx-auto max-w-6xl px-5">
           <div className="grid gap-4 md:grid-cols-4">
             {METRICS.map(({ value, label, detail, Icon, tone }) => (
               <div
                 key={label}
-                className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10"
+                className="rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
                 <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${tone}`}>
                   <Icon size={18} />
                 </div>
-                <p className="mt-4 text-2xl font-bold text-slate-950">{value}</p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">{label}</p>
-                <p className="mt-2 text-sm leading-5 text-slate-500">{detail}</p>
+                <p className="mt-4 text-2xl font-bold text-white">{value}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-100">{label}</p>
+                <p className="mt-2 text-sm leading-5 text-slate-400">{detail}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="features" className="bg-white py-14">
+      <section id="features" className="bg-slate-900 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
                 Studio Experience
               </p>
-              <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white">
                 A premium fitting flow for modern eyewear shoppers.
               </h2>
             </div>
@@ -280,26 +280,26 @@ export default function HomePage() {
             {EXPERIENCE.map(({ title, desc, Icon, tone }) => (
               <div
                 key={title}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-5 transition hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-slate-950/10"
+                className="rounded-lg border border-white/10 bg-white/5 p-5 transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
                 <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${tone}`}>
                   <Icon size={20} />
                 </div>
-                <h3 className="mt-5 text-base font-semibold text-slate-950">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+                <h3 className="mt-5 text-base font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-slate-50 py-14">
+      <section className="bg-slate-950 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">
               Featured Collection
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
               Start with frames that reveal different style directions.
             </h2>
           </div>
@@ -309,7 +309,7 @@ export default function HomePage() {
               <Link
                 key={frame.id}
                 href="/virtual-try-on"
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10"
+                className="group overflow-hidden rounded-lg border border-white/10 bg-white/5 transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
                 <div className={`grid h-40 place-items-center bg-linear-to-br ${frame.previewTone}`}>
                   <Image
@@ -321,13 +321,13 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="p-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
                     {frame.category}
                   </p>
-                  <h3 className="mt-1 text-base font-semibold text-slate-950">
+                  <h3 className="mt-1 text-base font-semibold text-white">
                     {frame.name}
                   </h3>
-                  <p className="mt-2 text-sm leading-5 text-slate-600">
+                  <p className="mt-2 text-sm leading-5 text-slate-400">
                     {frame.tag}
                   </p>
                 </div>
@@ -337,47 +337,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="how-it-works" className="bg-white py-14">
+      <section id="how-it-works" className="bg-slate-900 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
               From First Look To Shortlist
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
               A simple path with a high-quality finish.
             </h2>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {STEPS.map(({ title, desc, Icon }, index) => (
+            {STEPS.map(({ title, desc, Icon }) => (
               <div
                 key={title}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-slate-950/10"
+                className="rounded-lg border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-orange-500 text-sm font-bold text-white">
-                    {index + 1}
-                  </span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
-                    <Icon size={18} />
-                  </div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+                  <Icon size={20} />
                 </div>
-                <h3 className="mt-5 text-lg font-semibold text-slate-950">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+                <h3 className="mt-5 text-lg font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="testimonials" className="bg-slate-50 py-14">
+      <section id="testimonials" className="bg-slate-950 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-700">
                 Customer Stories
               </p>
-              <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white">
                 Clearer decisions for shoppers and style teams.
               </h2>
             </div>
@@ -392,9 +387,9 @@ export default function HomePage() {
             {TESTIMONIALS.map((item) => (
               <figure
                 key={item.name}
-                className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10"
+                className="rounded-lg border border-white/10 bg-white/5 p-6 shadow-sm transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
-                <blockquote className="text-sm leading-6 text-slate-600">
+                <blockquote className="text-sm leading-6 text-slate-300">
                   {`"${item.quote}"`}
                 </blockquote>
                 <figcaption className="mt-5 flex items-center gap-3">
@@ -402,8 +397,8 @@ export default function HomePage() {
                     {item.name.slice(0, 1)}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-950">{item.name}</p>
-                    <p className="text-xs text-slate-500">{item.role}</p>
+                    <p className="text-sm font-semibold text-white">{item.name}</p>
+                    <p className="text-xs text-slate-400">{item.role}</p>
                   </div>
                 </figcaption>
               </figure>
@@ -412,13 +407,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="faq" className="bg-white py-14">
+      <section id="faq" className="bg-slate-900 py-14">
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">
               Questions
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
               What shoppers and teams usually ask first.
             </h2>
           </div>
@@ -427,15 +422,15 @@ export default function HomePage() {
             {FAQS.map((item) => (
               <div
                 key={item.q}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-5"
+                className="rounded-lg border border-white/10 bg-white/5 p-5"
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-fuchsia-50 text-fuchsia-700">
                     <LockKeyhole size={16} />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-950">{item.q}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{item.a}</p>
+                    <h3 className="text-base font-semibold text-white">{item.q}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-400">{item.a}</p>
                   </div>
                 </div>
               </div>
@@ -444,7 +439,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-14">
+      <section className="bg-slate-950 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <div className="rounded-lg border border-slate-200 bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 p-8 text-white shadow-xl shadow-slate-950/20 md:p-10">
             <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
@@ -473,9 +468,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p className="font-semibold text-slate-800">
+      <footer className="border-t border-white/10 bg-slate-950 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
+          <p className="font-semibold text-white">
             SpectraFit <span className="text-orange-600">AI</span>
           </p>
           <p>Virtual eyewear fitting for shoppers, stylists, and optical teams.</p>

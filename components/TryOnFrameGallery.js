@@ -165,23 +165,23 @@ export default function TryOnFrameGallery() {
   };
 
   return (
-    <section id="frame-library" className="w-full bg-slate-50 py-12">
+    <section id="frame-library" className="w-full bg-slate-950 py-12 text-white">
       <div className="mx-auto max-w-6xl px-5">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">
               Frame Library
             </p>
-            <h3 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-slate-950">
+            <h3 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white">
               Curated frames built for better try-on decisions
             </h3>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">
               Compare shape, fit, lens profile, and face-shape matches before
               jumping back into the live studio.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-white/10 bg-white/5 p-2 shadow-sm">
             <LibraryStat value={frames.length} label="Frames" />
             <LibraryStat value="3D" label="Preview" />
             <LibraryStat value="AI" label="Matched" />
@@ -219,6 +219,7 @@ export default function TryOnFrameGallery() {
                       shadow-intensity="0.9"
                       exposure="1.08"
                       style={{
+                        display: "block",
                         width: "100%",
                         height: "100%",
                         backgroundColor: "transparent",
@@ -361,8 +362,8 @@ export default function TryOnFrameGallery() {
 function LibraryStat({ value, label }) {
   return (
     <div className="min-w-20 rounded-md px-3 py-2 text-center">
-      <p className="text-lg font-bold text-slate-950">{value}</p>
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+      <p className="text-lg font-bold text-white">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </p>
     </div>

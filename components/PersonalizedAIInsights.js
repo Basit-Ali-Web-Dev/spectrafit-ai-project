@@ -131,22 +131,24 @@ export default function PersonalizedAIInsights() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <section className="spectra-grid border-b border-slate-200 pt-10 pb-12">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+    <main className="min-h-screen bg-slate-950 text-white">
+      <section className="relative overflow-hidden border-b border-white/10 pt-10 pb-12">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(249,115,22,0.28),transparent_28%),radial-gradient(circle_at_20%_72%,rgba(34,211,238,0.14),transparent_30%),linear-gradient(135deg,#020617_0%,#111827_56%,#1e1b4b_100%)]" />
+        <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:48px_48px]" />
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-5 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-700 shadow-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-200 shadow-sm backdrop-blur">
               <Brain size={14} />
               AI Style Intelligence
             </div>
-            <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl">
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-6xl">
               Recommendations that name the exact frames worth trying.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300">
               SpectraFit analyzes the selected frame, catalog metadata, live
               fit adjustments, and face-shape signals to rank real products
               from the try-on library.
@@ -178,29 +180,29 @@ export default function PersonalizedAIInsights() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.08 }}
-            className="rounded-lg border border-slate-200 bg-white p-4 shadow-2xl shadow-orange-950/10"
+            className="rounded-lg border border-white/10 bg-white/10 p-4 shadow-2xl shadow-slate-950/40 backdrop-blur"
           >
             <div className="grid gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:items-center">
-              <div className="rounded-lg border border-slate-100 bg-linear-to-br from-white via-orange-50 to-fuchsia-50 p-3">
+              <div className="rounded-lg border border-white/10 bg-linear-to-br from-white via-orange-50 to-fuchsia-50 p-3">
                 <FrameVisual item={selectedVisual} className="h-56" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
                   Current frame
                 </p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
                   {insights.selectedFrameName}
                 </h2>
-                <p className="mt-2 text-sm font-medium text-slate-600">
+                <p className="mt-2 text-sm font-medium text-slate-300">
                   {insights.selectedFrameCategory} / {insights.selectedFrameFamily}
                 </p>
                 <div className="mt-5 flex items-center gap-4">
                   <ScoreDial score={insights.perfectMatchScore} />
                   <div>
-                    <p className="text-sm font-semibold text-slate-950">
+                    <p className="text-sm font-semibold text-white">
                       {measurementLabel}
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-400">
                       Last refresh: {lastMeasuredLabel}
                     </p>
                   </div>
@@ -221,7 +223,7 @@ export default function PersonalizedAIInsights() {
         </div>
       </section>
 
-      <section className="bg-white py-10">
+      <section className="bg-slate-950 py-10">
         <div className="mx-auto max-w-6xl px-5">
           <div className="grid gap-4 md:grid-cols-4">
             {insights.insightCards.map((item, index) => (
@@ -231,14 +233,14 @@ export default function PersonalizedAIInsights() {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-12">
+      <section className="bg-slate-950 py-12">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-700">
                 Recommendation Board
               </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
                 Real results from the current catalog
               </h2>
             </div>
@@ -265,24 +267,24 @@ export default function PersonalizedAIInsights() {
         </div>
       </section>
 
-      <section className="bg-white py-12">
+      <section className="bg-slate-950 py-12">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 lg:grid-cols-[0.95fr_1.05fr]">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.4 }}
-            className="rounded-lg border border-slate-200 bg-slate-50 p-6"
+            className="rounded-lg border border-white/10 bg-white/5 p-6"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700">
                 <ScanFace size={19} />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
                   Face Shape Analysis
                 </p>
-                <h3 className="text-xl font-semibold text-slate-950">
+                <h3 className="text-xl font-semibold text-white">
                   {insights.detectedFaceShape}
                 </h3>
               </div>
@@ -309,10 +311,10 @@ export default function PersonalizedAIInsights() {
               />
             </div>
 
-            <div className="mt-5 rounded-lg border border-cyan-100 bg-white p-4">
+            <div className="mt-5 rounded-lg border border-cyan-400/20 bg-cyan-400/10 p-4">
               <div className="flex gap-3">
                 <ShieldCheck size={19} className="mt-0.5 text-cyan-700" />
-                <p className="text-sm leading-6 text-slate-600">
+                <p className="text-sm leading-6 text-slate-200">
                   {insights.faceShapeTip}
                 </p>
               </div>
@@ -369,12 +371,12 @@ function HeroMetric({ Icon, value, label, tone }) {
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-white/10 bg-white/5 p-4 shadow-sm">
       <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${tones[tone]}`}>
         <Icon size={18} />
       </div>
-      <p className="mt-4 text-xl font-bold text-slate-950">{value}</p>
-      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+      <p className="mt-4 text-xl font-bold text-white">{value}</p>
+      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </p>
     </div>
@@ -412,22 +414,22 @@ function InsightScoreCard({ item, index }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.35, delay: index * 0.04 }}
-      className="flex min-h-[260px] flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10"
+      className="flex min-h-[260px] flex-col rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
     >
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100">
           <InsightIcon type={item.icon} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-950">{item.title}</p>
-          <p className="mt-2 min-h-12 text-sm leading-5 text-slate-500">
+          <p className="text-sm font-semibold text-white">{item.title}</p>
+          <p className="mt-2 min-h-12 text-sm leading-5 text-slate-400">
             {item.desc}
           </p>
         </div>
       </div>
       <div className="mt-auto pt-6">
-        <p className="mb-2 text-right text-lg font-bold text-slate-950">{item.value}</p>
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+        <p className="mb-2 text-right text-lg font-bold text-white">{item.value}</p>
+        <div className="h-2 overflow-hidden rounded-full bg-white/10">
           <div className={`h-full rounded-full ${item.color}`} style={{ width: item.bar }} />
         </div>
       </div>
@@ -445,7 +447,7 @@ function RecommendationSection({ section, items, index, onSelect }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+      className="rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm"
     >
       <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex gap-3">
@@ -453,13 +455,13 @@ function RecommendationSection({ section, items, index, onSelect }) {
             <Icon size={20} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
               {section.eyebrow}
             </p>
-            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-white">
               {section.title}
             </h3>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
               {section.desc}
             </p>
           </div>
@@ -494,9 +496,9 @@ function RecommendationCard({ item, index, accent, onSelect }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.35, delay: index * 0.06 }}
-      className="group flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50 transition hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-slate-950/10"
+      className="group flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-white/10 bg-slate-900 transition hover:-translate-y-1 hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-950/20"
     >
-      <div className="relative border-b border-slate-200 bg-linear-to-br from-white via-slate-50 to-orange-50">
+      <div className="relative border-b border-white/10 bg-linear-to-br from-white via-slate-50 to-orange-50">
         <FrameVisual item={item} className="h-44" />
         <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-700 shadow-sm">
           #{index + 1}
@@ -509,26 +511,26 @@ function RecommendationCard({ item, index, accent, onSelect }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
               {item.category}
             </p>
-            <h4 className="mt-1 text-lg font-semibold leading-tight text-slate-950">
+            <h4 className="mt-1 text-lg font-semibold leading-tight text-white">
               {item.name}
             </h4>
           </div>
-          <p className="shrink-0 text-sm font-bold text-slate-950">{priceLabel}</p>
+          <p className="shrink-0 text-sm font-bold text-white">{priceLabel}</p>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-200">
             {item.styleFamily}
           </span>
-          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-200">
             {item.fit ?? "Balanced fit"}
           </span>
         </div>
 
-        <p className="mt-4 min-h-16 text-sm leading-6 text-slate-600">
+        <p className="mt-4 min-h-16 text-sm leading-6 text-slate-400">
           {item.reason}
         </p>
 
@@ -564,6 +566,7 @@ function FrameVisual({ item, className }) {
           shadow-intensity="0.9"
           exposure="1.05"
           style={{
+            display: "block",
             width: "100%",
             height: "100%",
             backgroundColor: "transparent",
@@ -586,9 +589,9 @@ function FrameVisual({ item, className }) {
 
 function MiniMetric({ value, label }) {
   return (
-    <div className="rounded-lg bg-white px-2 py-2">
-      <p className="text-sm font-bold text-slate-950">{value}</p>
-      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+    <div className="rounded-lg bg-white/10 px-2 py-2">
+      <p className="text-sm font-bold text-white">{value}</p>
+      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </p>
     </div>
@@ -597,11 +600,11 @@ function MiniMetric({ value, label }) {
 
 function SnapshotCard({ label, value }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+    <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
         {label}
       </p>
-      <p className="mt-2 text-sm font-semibold leading-5 text-slate-900">{value}</p>
+      <p className="mt-2 text-sm font-semibold leading-5 text-white">{value}</p>
     </div>
   );
 }

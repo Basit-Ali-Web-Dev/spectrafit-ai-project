@@ -16,16 +16,17 @@ export default function HomeHeroModel() {
 
   return (
     <model-viewer
-      src="/models/spectra-ai-avatar.glb"
+      src="/models/spectra-ai-avatar.glb?v=2"
       auto-rotate
       rotation-per-second="12deg"
       camera-controls
       interaction-prompt="none"
       shadow-intensity="0.85"
       exposure="1.05"
-      camera-orbit="20deg 76deg 3.2m"
-      field-of-view="28deg"
+      camera-orbit="8deg 78deg 6.1m"
+      field-of-view="27deg"
       style={{
+        display: "block",
         width: "100%",
         height: "100%",
         background: "transparent",
