@@ -183,7 +183,8 @@ export default function PersonalizedAIInsights() {
             className="rounded-lg border border-white/10 bg-white/10 p-4 shadow-2xl shadow-slate-950/40 backdrop-blur"
           >
             <div className="grid gap-4 sm:grid-cols-[0.9fr_1.1fr] sm:items-center">
-              <div className="rounded-lg border border-white/10 bg-linear-to-br from-white via-orange-50 to-fuchsia-50 p-3">
+              <div className="relative overflow-hidden rounded-lg border border-white/10 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.2),transparent_46%),linear-gradient(135deg,#020617_0%,#172554_48%,#312e81_100%)] p-3">
+                <div className="pointer-events-none absolute inset-x-8 bottom-8 h-10 rounded-full bg-cyan-300/10 blur-2xl" />
                 <FrameVisual item={selectedVisual} className="h-56" />
               </div>
               <div>
@@ -498,7 +499,8 @@ function RecommendationCard({ item, index, accent, onSelect }) {
       transition={{ duration: 0.35, delay: index * 0.06 }}
       className="group flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-white/10 bg-slate-900 transition hover:-translate-y-1 hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-950/20"
     >
-      <div className="relative border-b border-white/10 bg-linear-to-br from-white via-slate-50 to-orange-50">
+      <div className="relative border-b border-white/10 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.2),transparent_46%),linear-gradient(135deg,#020617_0%,#172554_48%,#312e81_100%)]">
+        <div className="pointer-events-none absolute inset-x-8 bottom-5 h-10 rounded-full bg-cyan-300/10 blur-2xl" />
         <FrameVisual item={item} className="h-44" />
         <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-700 shadow-sm">
           #{index + 1}
@@ -540,14 +542,16 @@ function RecommendationCard({ item, index, accent, onSelect }) {
           <MiniMetric value={`${item.comfortScore}%`} label="comfort" />
         </div>
 
-        <Link
-          href="/virtual-try-on"
-          onClick={() => onSelect(item.id)}
-          className="mt-auto inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600 active:scale-[0.98]"
-        >
-          <Eye size={17} />
-          Try This Frame
-        </Link>
+        <div className="mt-auto pt-6">
+          <Link
+            href="/virtual-try-on"
+            onClick={() => onSelect(item.id)}
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600 active:scale-[0.98]"
+          >
+            <Eye size={17} />
+            Try This Frame
+          </Link>
+        </div>
       </div>
     </motion.article>
   );
@@ -556,7 +560,7 @@ function RecommendationCard({ item, index, accent, onSelect }) {
 function FrameVisual({ item, className }) {
   if (item?.glbSrc) {
     return (
-      <div className={`w-full ${className ?? "h-48"}`}>
+      <div className={`relative z-10 w-full ${className ?? "h-48"}`}>
         <model-viewer
           src={item.glbSrc}
           auto-rotate
@@ -567,6 +571,8 @@ function FrameVisual({ item, className }) {
           exposure="1.05"
           style={{
             display: "block",
+            position: "relative",
+            zIndex: 1,
             width: "100%",
             height: "100%",
             backgroundColor: "transparent",
@@ -577,7 +583,7 @@ function FrameVisual({ item, className }) {
   }
 
   return (
-    <div className={`grid w-full place-items-center ${className ?? "h-48"}`}>
+    <div className={`relative z-10 grid w-full place-items-center ${className ?? "h-48"}`}>
       <img
         src={item?.image}
         alt={item?.name ?? "Recommended frame"}

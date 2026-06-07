@@ -24,6 +24,7 @@ const CONTROLS = [
     formatValue: (value) => `${value.toFixed(2)}x`,
     tone: "text-orange-700",
     accent: "accent-orange-500",
+    trackColor: "#f97316",
   },
   {
     key: "offsetX",
@@ -35,6 +36,7 @@ const CONTROLS = [
     formatValue: (value) => `${Math.round(value)} px`,
     tone: "text-sky-700",
     accent: "accent-sky-500",
+    trackColor: "#0ea5e9",
   },
   {
     key: "offsetY",
@@ -46,6 +48,7 @@ const CONTROLS = [
     formatValue: (value) => `${Math.round(value)} px`,
     tone: "text-fuchsia-700",
     accent: "accent-fuchsia-500",
+    trackColor: "#d946ef",
   },
   {
     key: "rotation",
@@ -57,6 +60,7 @@ const CONTROLS = [
     formatValue: (value) => `${value.toFixed(1)}deg`,
     tone: "text-violet-700",
     accent: "accent-violet-500",
+    trackColor: "#8b5cf6",
   },
 ];
 
@@ -173,7 +177,8 @@ export default function PerfectFitControls() {
 }
 
 function Slider({ control, value, onChange }) {
-  const { Icon, label, min, max, step, formatValue, tone, accent } = control;
+  const { Icon, label, min, max, step, formatValue, tone, accent, trackColor } = control;
+  const progress = ((Number(value) - min) / (max - min)) * 100;
 
   return (
     <div className="rounded-lg border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
@@ -194,7 +199,11 @@ function Slider({ control, value, onChange }) {
         step={step}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-2 w-full cursor-pointer ${accent}`}
+        style={{
+          "--range-color": trackColor,
+          "--range-progress": `${progress}%`,
+        }}
+        className={`spectra-range h-2 w-full cursor-pointer ${accent}`}
       />
     </div>
   );

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -18,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import HomeHeroModel from "@/components/HomeHeroModel";
+import FrameModelPreview from "@/components/FrameModelPreview";
 import { TRY_ON_FRAMES } from "@/lib/tryOnCatalog";
 
 const FEATURED_FRAMES = TRY_ON_FRAMES.filter((frame) =>
@@ -311,14 +311,17 @@ export default function HomePage() {
                 href="/virtual-try-on"
                 className="group overflow-hidden rounded-lg border border-white/10 bg-white/5 transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20"
               >
-                <div className={`grid h-40 place-items-center bg-linear-to-br ${frame.previewTone}`}>
-                  <Image
-                    src={frame.previewSrc ?? frame.assetSrc}
+                <div className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.18),transparent_45%),linear-gradient(135deg,#020617_0%,#111827_52%,#1e293b_100%)]">
+                  <div className="pointer-events-none absolute inset-x-8 bottom-5 h-10 rounded-full bg-cyan-300/10 blur-2xl" />
+                  <FrameModelPreview
+                    glbSrc={frame.glbSrc}
+                    imageSrc={frame.previewSrc ?? frame.assetSrc}
                     alt={frame.name}
-                    width={260}
-                    height={180}
-                    className="h-full w-full object-contain p-5 transition duration-300 group-hover:scale-[1.04]"
+                    rotationSpeed="18deg"
                   />
+                  <span className="absolute bottom-4 right-4 z-10 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10">
+                    3D preview
+                  </span>
                 </div>
                 <div className="p-4">
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
