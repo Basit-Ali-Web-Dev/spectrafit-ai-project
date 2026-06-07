@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brain, Camera, Crown, Home, Share2, Zap } from "lucide-react";
+import CartButton from "./CartButton";
 
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Home },
@@ -15,8 +16,6 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const pathname = usePathname();
-
-  if (pathname === "/") return null;
 
   return (
     <nav className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 px-5 py-3 backdrop-blur">
@@ -57,7 +56,7 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="hidden h-10 w-10 lg:block" />
+        <CartButton />
       </div>
     </nav>
   );

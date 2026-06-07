@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
-import CartButton from "@/components/CartButton";
 import AIChatbot from "@/components/AIChatbotPanel";
 import { Providers } from "@/components/Providers";
 const geistSans = Geist({
@@ -30,7 +29,6 @@ export default function RootLayout({ children }) {
           <NavbarWrapper />
 
           {children}
-          <CartButton />
           <AIChatbot />
         </Providers>
       </body>

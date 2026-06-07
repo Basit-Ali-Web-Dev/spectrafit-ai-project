@@ -371,17 +371,19 @@ export default function AIChatbotPanel() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-orange-400 shadow-lg transition hover:scale-105 active:scale-95"
-        aria-label="Open AI glasses consultant"
-      >
-        <Bot size={20} className="text-slate-950" />
-      </button>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-6 right-6 z-50 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-orange-500 text-white shadow-lg shadow-orange-700/25 transition hover:scale-105 hover:bg-orange-600 active:scale-95"
+          aria-label="Open AI glasses consultant"
+        >
+          <Bot size={20} />
+        </button>
+      )}
 
       {open && (
-        <div className="fixed bottom-6 right-6 z-50 flex h-[420px] w-[340px] flex-col rounded-2xl bg-linear-to-br from-[#1e2a36] to-[#223645] text-white shadow-2xl">
+        <div className="fixed bottom-6 right-6 z-50 flex h-[420px] w-[340px] max-w-[calc(100vw-2rem)] flex-col rounded-lg bg-linear-to-br from-[#1e2a36] to-[#223645] text-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-400 text-black">

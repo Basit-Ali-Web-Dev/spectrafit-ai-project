@@ -336,6 +336,60 @@ function makeCatEyeMuse() {
   return group;
 }
 
+function makeSpectraAvatar() {
+  const group = new THREE.Group();
+  const skin = material("warm studio face", "#f3c7a6", {
+    roughness: 0.46,
+    metalness: 0.02,
+  });
+  const hair = material("soft charcoal hair", "#111827", {
+    roughness: 0.38,
+    metalness: 0.02,
+  });
+  const orange = material("spectrafit orange accent", "#ff5a00", {
+    roughness: 0.28,
+    metalness: 0.08,
+  });
+  const cyan = material("scan cyan glass", "#22d3ee", {
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+    roughness: 0.08,
+  });
+  const black = material("avatar optical frame", "#020617", {
+    roughness: 0.32,
+    metalness: 0.08,
+  });
+  const white = material("studio white", "#f8fafc", {
+    roughness: 0.35,
+    metalness: 0.04,
+  });
+
+  addSphere(group, "head", [0, 0.16, 0], [0.44, 0.52, 0.4], skin, 40);
+  addSphere(group, "hair cap", [0, 0.52, -0.02], [0.46, 0.2, 0.38], hair, 32);
+  addSphere(group, "left ear", [-0.43, 0.15, 0], [0.07, 0.12, 0.04], skin, 20);
+  addSphere(group, "right ear", [0.43, 0.15, 0], [0.07, 0.12, 0.04], skin, 20);
+  addSphere(group, "neck", [0, -0.38, -0.02], [0.16, 0.18, 0.14], skin, 24);
+  addSphere(group, "shoulders", [0, -0.72, -0.06], [0.72, 0.22, 0.22], white, 32);
+  addSphere(group, "orange collar glow", [0, -0.55, 0.02], [0.34, 0.06, 0.06], orange, 24);
+
+  addRectangleLens(group, "left avatar", -0.18, 0.22, 0.13, cyan, black, 0.018);
+  addRectangleLens(group, "right avatar", 0.18, 0.22, 0.13, cyan, black, 0.018);
+  addCylinderBetween(group, "avatar glasses bridge", [-0.06, 0.16, 0.43], [0.06, 0.16, 0.43], 0.012, black);
+  addCylinderBetween(group, "left avatar temple", [-0.3, 0.18, 0.4], [-0.47, 0.2, 0.18], 0.012, black);
+  addCylinderBetween(group, "right avatar temple", [0.3, 0.18, 0.4], [0.47, 0.2, 0.18], 0.012, black);
+
+  addCylinderBetween(group, "left scan rail", [-0.62, 0.58, -0.16], [-0.18, 0.74, -0.18], 0.012, cyan);
+  addCylinderBetween(group, "right scan rail", [0.18, 0.74, -0.18], [0.62, 0.58, -0.16], 0.012, cyan);
+  addCylinderBetween(group, "lower orange signal", [-0.44, -0.18, 0.28], [0.44, -0.18, 0.28], 0.012, orange);
+  addSphere(group, "left tracking node", [-0.62, 0.58, -0.16], [0.035, 0.035, 0.035], orange, 18);
+  addSphere(group, "right tracking node", [0.62, 0.58, -0.16], [0.035, 0.035, 0.035], orange, 18);
+  addSphere(group, "center tracking node", [0, 0.74, -0.18], [0.03, 0.03, 0.03], cyan, 18);
+
+  group.rotation.x = -0.05;
+  return group;
+}
+
 const models = [
   ["crystal-clear-optical.glb", makeCrystalClearOptical],
   ["neon-sport-wrap.glb", makeNeonSportWrap],
@@ -344,6 +398,7 @@ const models = [
   ["blue-light-rectangle.glb", makeBlueLightRectangle],
   ["sunset-shield.glb", makeSunsetShield],
   ["cat-eye-muse.glb", makeCatEyeMuse],
+  ["spectra-ai-avatar.glb", makeSpectraAvatar],
 ];
 
 async function exportGlb(fileName, createModel) {

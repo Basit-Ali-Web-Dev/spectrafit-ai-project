@@ -19,6 +19,10 @@ export default function CartPanel({ open, onClose }) {
     [items]
   );
 
+  if (!open) {
+    return null;
+  }
+
   const handleCheckout = async () => {
     if (!items.length || isSubmitting) {
       return;
@@ -52,9 +56,7 @@ export default function CartPanel({ open, onClose }) {
 
   return (
     <aside
-      className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[400px] transform flex-col border-l border-slate-200 bg-white text-slate-950 shadow-2xl shadow-slate-950/15 transition-transform duration-300 ${
-        open ? "translate-x-0" : "translate-x-full"
-      }`}
+      className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[400px] flex-col border-l border-slate-200 bg-white text-slate-950 shadow-2xl shadow-slate-950/15"
     >
       <div className="flex items-center justify-between border-b border-slate-100 p-5">
         <div className="flex items-center gap-3">

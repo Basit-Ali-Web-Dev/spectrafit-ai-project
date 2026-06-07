@@ -426,10 +426,10 @@ function InsightScoreCard({ item, index }) {
         </div>
       </div>
       <div className="mt-auto pt-6">
+        <p className="mb-2 text-right text-lg font-bold text-slate-950">{item.value}</p>
         <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <div className={`h-full rounded-full ${item.color}`} style={{ width: item.bar }} />
         </div>
-        <p className="mt-3 text-right text-lg font-bold text-slate-950">{item.value}</p>
       </div>
     </motion.div>
   );
