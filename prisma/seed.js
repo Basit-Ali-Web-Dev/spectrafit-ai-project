@@ -1,3 +1,7 @@
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+dotenv.config();
+
 import { PrismaClient } from "../lib/generated/prisma/index.js";
 import bcrypt from "bcryptjs";
 
