@@ -2,17 +2,17 @@
 
 /* eslint-disable @next/next/no-img-element -- Cart item images come from local previews and custom uploads. */
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import { formatPrice } from "@/lib/productCatalog";
 import { useCartStore } from "@/stores/useCartStore";
 
 export default function CartPanel({ open, onClose }) {
+  const router = useRouter();
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
-  const clearCart = useCartStore((state) => state.clearCart);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 0), 0),
@@ -23,35 +23,10 @@ export default function CartPanel({ open, onClose }) {
     return null;
   }
 
-  const handleCheckout = async () => {
-    if (!items.length || isSubmitting) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ items }),
-      });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(data?.error || "Unable to place your order right now.");
-      }
-
-      clearCart();
-      onClose();
-      window.alert(`Order ${data.order.id} placed successfully.`);
-    } catch (error) {
-      window.alert(error.message || "Unable to place your order right now.");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleCheckout = () => {
+    if (!items.length) return;
+    onClose();
+    router.push("/checkout");
   };
 
   return (
@@ -161,11 +136,9 @@ export default function CartPanel({ open, onClose }) {
           <button
             onClick={handleCheckout}
             className="min-h-12 w-full cursor-pointer rounded-lg bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
-            disabled={items.length === 0 || isSubmitting}
+            disabled={items.length === 0}
           >
-            {isSubmitting
-              ? "Placing order..."
-              : `Checkout (${items.length} item${items.length !== 1 ? "s" : ""})`}
+            {`Checkout (${items.length} item${items.length !== 1 ? "s" : ""})`}
           </button>
         </div>
       </aside>
