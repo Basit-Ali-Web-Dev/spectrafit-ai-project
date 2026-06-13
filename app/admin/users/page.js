@@ -18,6 +18,7 @@ export default async function AdminUsersPage() {
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
           <tr>
@@ -61,6 +62,7 @@ export default async function AdminUsersPage() {
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

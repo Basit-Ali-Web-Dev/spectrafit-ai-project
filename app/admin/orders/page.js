@@ -90,6 +90,7 @@ export default async function AdminOrdersPage({ searchParams }) {
             No orders match these filters.
           </p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
@@ -150,6 +151,7 @@ export default async function AdminOrdersPage({ searchParams }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         <footer className="border-t border-slate-200 bg-slate-50 px-5 py-2 text-xs text-slate-500">
           Showing {orders.length} order{orders.length !== 1 ? "s" : ""} (max 100)

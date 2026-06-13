@@ -62,9 +62,14 @@ export default function UserMenu() {
             Account
           </MenuItem>
           {isAdmin && (
-            <MenuItem href="/admin" icon={Shield} onClick={() => setOpen(false)}>
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 border-y border-violet-500/30 bg-violet-500/15 px-3 py-2.5 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/25"
+            >
+              <Shield size={15} />
               Admin panel
-            </MenuItem>
+            </Link>
           )}
 
           <button
