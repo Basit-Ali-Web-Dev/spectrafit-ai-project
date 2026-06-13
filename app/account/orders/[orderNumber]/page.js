@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import OrderDetailView from "@/components/OrderDetailView";
+
+export const dynamic = "force-dynamic";
+
+export default async function AccountOrderDetailPage({ params }) {
+  const { orderNumber } = await params;
+  const session = await auth();
+
+  const order = await prisma.order.findUnique({
+    where: { orderNumber },
+    include: { items: true },
+  });
+
+  if (!order || order.userId !== session.user.id) notFound();
+
+  return (
+    <div className="space-y-4">
+      <Link
+        href="/account/orders"
+        className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+      >
+        <ChevronLeft size={16} />
+        Back to my orders
+      </Link>
+      <OrderDetailView
+        order={{
+          ...order,
+          shippingAddress: JSON.parse(order.shippingAddress),
+          billingAddress: JSON.parse(order.billingAddress),
+        }}
+      />
+    </div>
+  );
+}
