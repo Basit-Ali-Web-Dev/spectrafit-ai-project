@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brain, Camera, Crown, Home, Share2, Zap } from "lucide-react";
 import CartButton from "./CartButton";
+import UserMenu from "./UserMenu";
 
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Home },
@@ -56,7 +57,10 @@ export default function Navbar() {
           })}
         </div>
 
-        <CartButton />
+        <div className="flex items-center gap-2">
+          <CartButton />
+          <UserMenu />
+        </div>
       </div>
     </nav>
   );
