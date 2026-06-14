@@ -1,12 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Cart item images come from local previews and custom uploads. */
-
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import { formatPrice } from "@/lib/productCatalog";
 import { useCartStore } from "@/stores/useCartStore";
+import FrameThumbnail from "./FrameThumbnail";
 
 export default function CartPanel({ open, onClose }) {
   const router = useRouter();
@@ -80,11 +79,9 @@ export default function CartPanel({ open, onClose }) {
                   className="rounded-lg border border-white/10 bg-white/5 p-4 shadow-sm"
                 >
                   <div className="flex gap-4">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-16 w-24 rounded-lg bg-white/10 object-contain"
-                    />
+                    <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
+                      <FrameThumbnail productId={item.id} imageFallback={item.image} alt={item.name} />
+                    </div>
 
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate font-semibold text-white">{item.name}</h3>

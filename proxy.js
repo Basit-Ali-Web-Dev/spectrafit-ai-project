@@ -1,30 +1,48 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
-// Gate /account/** and /admin/** behind a session.
-// /admin/** additionally requires role=ADMIN.
+// Route gating:
+//   /account/** — must be signed in
+//   /admin/**   — must be signed in AND role=ADMIN
+// Plus: ADMIN users are pinned to the admin app — visiting customer-site
+// pages like / or /checkout sends them to /admin so the two experiences
+// stay cleanly separated.
 export default auth((req) => {
   const { pathname } = req.nextUrl;
   const session = req.auth;
+  const isAdminPath = pathname.startsWith("/admin");
+  const isAccountPath = pathname.startsWith("/account");
 
-  const isAccount = pathname.startsWith("/account");
-  const isAdmin = pathname.startsWith("/admin");
+  // Auth-gated areas
+  if (isAccountPath || isAdminPath) {
+    if (!session?.user) {
+      const url = new URL("/login", req.nextUrl);
+      url.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(url);
+    }
 
-  if (!isAccount && !isAdmin) return NextResponse.next();
-
-  if (!session?.user) {
-    const url = new URL("/login", req.nextUrl);
-    url.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(url);
+    if (isAdminPath && session.user.role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/", req.nextUrl));
+    }
   }
 
-  if (isAdmin && session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/", req.nextUrl));
+  // Pin admins to the admin app — they can't browse the customer site.
+  // /login is allowed so they can sign out and sign back in.
+  if (
+    session?.user?.role === "ADMIN" &&
+    !isAdminPath &&
+    pathname !== "/login" &&
+    pathname !== "/register"
+  ) {
+    return NextResponse.redirect(new URL("/admin", req.nextUrl));
   }
 
   return NextResponse.next();
 });
 
 export const config = {
-  matcher: ["/account/:path*", "/admin/:path*"],
+  // Run on everything except the auth API, Next internals, and static assets.
+  matcher: [
+    "/((?!api/auth|_next/static|_next/image|favicon.ico|glasses|models|mediapipe).*)",
+  ],
 };

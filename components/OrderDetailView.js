@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- Item images are local product PNGs. */
-
 import { formatPrice } from "@/lib/productCatalog";
+import FrameThumbnail from "./FrameThumbnail";
 
 const STATUS_STYLES = {
   PENDING: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30",
@@ -76,11 +75,13 @@ export default function OrderDetailView({ order }) {
         <ul className="mt-5 divide-y divide-white/10">
           {order.items.map((item) => (
             <li key={item.id} className="flex gap-4 py-4">
-              <img
-                src={item.productImage}
-                alt={item.productName}
-                className="h-16 w-24 shrink-0 rounded-lg border border-white/10 bg-white/5 object-contain p-1"
-              />
+              <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
+                <FrameThumbnail
+                  productId={item.productId}
+                  imageFallback={item.productImage}
+                  alt={item.productName}
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-white">{item.productName}</p>
                 <p className="text-sm text-slate-400">

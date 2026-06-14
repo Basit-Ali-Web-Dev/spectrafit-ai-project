@@ -49,57 +49,60 @@ export default async function AdminOrdersPage({ searchParams }) {
   });
 
   return (
-    <div className="space-y-4">
-      <header className="rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm">
-        <form action="/admin/orders" method="get" className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[240px] flex-1">
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-            <input
-              type="text"
-              name="q"
-              defaultValue={q || ""}
-              placeholder="Search by order # or email"
-              className="block w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-orange-500/60 focus:bg-white/10 focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-          <select
-            name="status"
-            defaultValue={status || "ALL"}
-            className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-orange-500/60"
-          >
-            {STATUSES.map((s) => (
-              <option key={s} value={s} className="bg-slate-900">{s}</option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition hover:bg-orange-600 active:scale-[0.98]"
-          >
-            Filter
-          </button>
-          {(q || (status && status !== "ALL")) && (
-            <Link
-              href="/admin/orders"
-              className="rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15"
-            >
-              Clear
-            </Link>
-          )}
-        </form>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Orders</h1>
+        <p className="text-sm text-slate-500">{orders.length} result{orders.length !== 1 ? "s" : ""}</p>
       </header>
 
-      <section className="overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-sm">
+      <form action="/admin/orders" method="get" className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-slate-900/60 p-4 shadow-sm">
+        <div className="relative min-w-[240px] flex-1">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+          />
+          <input
+            type="text"
+            name="q"
+            defaultValue={q || ""}
+            placeholder="Search by order # or email"
+            className="block w-full rounded-lg border border-white/10 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-orange-500/60 focus:ring-2 focus:ring-orange-500/20"
+          />
+        </div>
+        <select
+          name="status"
+          defaultValue={status || "ALL"}
+          className="rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-orange-500/60"
+        >
+          {STATUSES.map((s) => (
+            <option key={s} value={s} className="bg-slate-900">{s}</option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition hover:bg-orange-600 active:scale-[0.98]"
+        >
+          Filter
+        </button>
+        {(q || (status && status !== "ALL")) && (
+          <Link
+            href="/admin/orders"
+            className="rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+          >
+            Clear
+          </Link>
+        )}
+      </form>
+
+      <section className="overflow-hidden rounded-xl border border-white/5 bg-slate-900/60 shadow-sm">
         {orders.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-slate-400">
+          <p className="px-6 py-12 text-center text-sm text-slate-500">
             No orders match these filters.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-white/5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+              <thead className="border-b border-white/5 bg-white/5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
                 <tr>
                   <th className="px-5 py-3">Order</th>
                   <th className="px-5 py-3">Customer</th>
@@ -160,9 +163,6 @@ export default async function AdminOrdersPage({ searchParams }) {
             </table>
           </div>
         )}
-        <footer className="border-t border-white/10 bg-white/5 px-5 py-2 text-xs text-slate-500">
-          Showing {orders.length} order{orders.length !== 1 ? "s" : ""} (max 100)
-        </footer>
       </section>
     </div>
   );

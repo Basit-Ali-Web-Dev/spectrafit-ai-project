@@ -18,7 +18,7 @@ export default async function AdminOrderDetailPage({ params }) {
   if (!order) notFound();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Link
         href="/admin/orders"
         className="inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
@@ -27,9 +27,18 @@ export default async function AdminOrderDetailPage({ params }) {
         Back to orders
       </Link>
 
-      <section className="rounded-lg border border-violet-400/30 bg-violet-500/10 p-6 shadow-sm">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">
+          {order.orderNumber}
+        </h1>
+        <p className="text-sm text-slate-500">
+          Placed {new Date(order.createdAt).toLocaleString()}
+        </p>
+      </header>
+
+      <section className="rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent p-5 ring-1 ring-violet-400/20">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/25 text-violet-200 ring-1 ring-violet-400/30">
             <Shield size={16} />
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">

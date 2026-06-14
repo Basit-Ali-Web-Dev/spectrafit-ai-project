@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Package, TrendingUp, Wallet, Zap } from "lucide-react";
+import { ArrowUpRight, Package, Users, Wallet, Zap } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/productCatalog";
+import SalesTrendChart from "@/components/SalesTrendChart";
+import StatusDonut from "@/components/StatusDonut";
+import FrameThumbnail from "@/components/FrameThumbnail";
 
 export const dynamic = "force-dynamic";
 
@@ -13,161 +16,255 @@ const STATUS_STYLES = {
   CANCELLED: "bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/30",
 };
 
-const STATUSES = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"];
+const DONUT_COLORS = {
+  PENDING: "#f59e0b",
+  CONFIRMED: "#3b82f6",
+  SHIPPED: "#6366f1",
+  DELIVERED: "#10b981",
+  CANCELLED: "#f43f5e",
+};
+
+function dayKey(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function dayLabel(d) {
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
 
 export default async function AdminDashboardPage() {
-  const [counts, recent, totalRevenue] = await Promise.all([
-    prisma.order.groupBy({
-      by: ["status"],
-      _count: { _all: true },
-    }),
-    prisma.order.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 10,
-      select: {
-        id: true,
-        orderNumber: true,
-        status: true,
-        total: true,
-        guestEmail: true,
-        createdAt: true,
-      },
-    }),
-    prisma.order.aggregate({
-      where: { status: { not: "CANCELLED" } },
-      _sum: { total: true },
-    }),
-  ]);
+  // Build the last 14 days bucket map (oldest → newest).
+  const now = new Date();
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    d.setHours(0, 0, 0, 0);
+    days.push(d);
+  }
+  const since = days[0];
 
-  const countMap = Object.fromEntries(counts.map((c) => [c.status, c._count._all]));
-  const totalOrders = counts.reduce((sum, c) => sum + c._count._all, 0);
+  const [statusCounts, revenueAgg, customerCount, recentForTrend, recent, topItems] =
+    await Promise.all([
+      prisma.order.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+      }),
+      prisma.order.aggregate({
+        where: { status: { not: "CANCELLED" } },
+        _sum: { total: true },
+      }),
+      prisma.user.count({ where: { role: "USER" } }),
+      prisma.order.findMany({
+        where: {
+          createdAt: { gte: since },
+          status: { not: "CANCELLED" },
+        },
+        select: { total: true, createdAt: true },
+      }),
+      prisma.order.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          total: true,
+          guestEmail: true,
+          createdAt: true,
+        },
+      }),
+      prisma.orderItem.groupBy({
+        by: ["productId", "productName", "productImage"],
+        _sum: { quantity: true, subtotal: true },
+        orderBy: { _sum: { quantity: "desc" } },
+        take: 5,
+      }),
+    ]);
+
+  const statusMap = Object.fromEntries(
+    statusCounts.map((c) => [c.status, c._count._all])
+  );
+  const totalOrders = statusCounts.reduce((sum, c) => sum + c._count._all, 0);
+
+  // Sales trend by day
+  const dayTotals = Object.fromEntries(days.map((d) => [dayKey(d), 0]));
+  for (const o of recentForTrend) {
+    const key = dayKey(o.createdAt);
+    if (key in dayTotals) dayTotals[key] += o.total;
+  }
+  const trendPoints = days.map((d, i) => ({
+    label: i % 2 === 0 ? dayLabel(d) : "",
+    value: dayTotals[dayKey(d)],
+  }));
+
+  const donutSlices = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"]
+    .map((s) => ({ label: s, value: statusMap[s] ?? 0, color: DONUT_COLORS[s] }))
+    .filter((s) => s.value > 0);
+
+  const revenue = revenueAgg._sum.total ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
+        <p className="text-sm text-slate-500">
+          {new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </p>
+      </header>
+
+      {/* Stat cards — compact, colorful */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Total orders"
-          value={totalOrders}
-          icon={Package}
-          tone="bg-white/10 text-orange-200"
+          label="Revenue"
+          value={formatPrice(revenue)}
+          icon={Wallet}
+          gradient="from-emerald-500/20 via-emerald-500/5 to-transparent"
+          ring="ring-emerald-400/20"
+          iconClass="bg-emerald-500/20 text-emerald-300"
         />
         <StatCard
-          label="Revenue"
-          value={formatPrice(totalRevenue._sum.total ?? 0)}
-          subtle="excluding cancelled"
-          icon={Wallet}
-          tone="bg-white/10 text-emerald-200"
+          label="Orders"
+          value={totalOrders}
+          icon={Package}
+          gradient="from-orange-500/20 via-orange-500/5 to-transparent"
+          ring="ring-orange-400/20"
+          iconClass="bg-orange-500/20 text-orange-300"
         />
         <StatCard
           label="Pending"
-          value={countMap.PENDING ?? 0}
+          value={statusMap.PENDING ?? 0}
           icon={Zap}
-          tone="bg-white/10 text-amber-200"
+          gradient="from-amber-500/20 via-amber-500/5 to-transparent"
+          ring="ring-amber-400/20"
+          iconClass="bg-amber-500/20 text-amber-300"
         />
         <StatCard
-          label="Shipped"
-          value={countMap.SHIPPED ?? 0}
-          icon={TrendingUp}
-          tone="bg-white/10 text-indigo-200"
+          label="Customers"
+          value={customerCount}
+          icon={Users}
+          gradient="from-violet-500/20 via-violet-500/5 to-transparent"
+          ring="ring-violet-400/20"
+          iconClass="bg-violet-500/20 text-violet-300"
         />
       </section>
 
-      <section className="rounded-lg border border-white/10 bg-white/5 p-6 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">Pipeline</p>
-        <h2 className="mt-1 text-base font-semibold text-white">Orders by status</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {STATUSES.map((status) => (
-            <Link
-              key={status}
-              href={`/admin/orders?status=${status}`}
-              className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition hover:-translate-y-0.5 ${STATUS_STYLES[status]}`}
-            >
-              {status}
-              <span className="rounded-full bg-black/20 px-1.5 text-[10px]">
-                {countMap[status] ?? 0}
-              </span>
-            </Link>
-          ))}
-        </div>
+      {/* Trend + Donut */}
+      <section className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <Panel title="Sales trend" subtitle="Last 14 days">
+          <div className="h-52 w-full">
+            <SalesTrendChart points={trendPoints} accent="orange" />
+          </div>
+        </Panel>
+
+        <Panel title="Status mix">
+          <StatusDonut slices={donutSlices} />
+        </Panel>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-sm">
-        <header className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">Activity</p>
-            <h2 className="mt-1 text-base font-semibold text-white">Recent orders</h2>
-          </div>
-          <Link
-            href="/admin/orders"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-300 hover:text-orange-200"
-          >
-            View all
-            <ArrowRight size={14} />
+      {/* Top products + Recent orders */}
+      <section className="grid gap-4 lg:grid-cols-2">
+        <Panel title="Top products" right={
+          <Link href="/admin/orders" className="inline-flex items-center gap-1 text-xs font-semibold text-orange-300 hover:text-orange-200">
+            All orders <ArrowUpRight size={12} />
           </Link>
-        </header>
-        {recent.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-slate-400">No orders yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-white/5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
-                <tr>
-                  <th className="px-6 py-3">Order</th>
-                  <th className="px-6 py-3">Customer</th>
-                  <th className="px-6 py-3">Total</th>
-                  <th className="px-6 py-3">Status</th>
-                  <th className="px-6 py-3">Placed</th>
-                  <th className="px-6 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {recent.map((order) => (
-                  <tr key={order.id} className="transition hover:bg-white/5">
-                    <td className="px-6 py-3 font-mono font-semibold text-white">
-                      {order.orderNumber}
-                    </td>
-                    <td className="px-6 py-3 text-slate-300">{order.guestEmail}</td>
-                    <td className="px-6 py-3 font-semibold text-white">
-                      {formatPrice(order.total)}
-                    </td>
-                    <td className="px-6 py-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${STATUS_STYLES[order.status]}`}
-                      >
-                        {order.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 text-slate-400">
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-3 text-right">
-                      <Link
-                        href={`/admin/orders/${order.orderNumber}`}
-                        className="font-semibold text-orange-300 hover:text-orange-200"
-                      >
-                        Manage →
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        }>
+          {topItems.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-500">No items sold yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {topItems.map((it, i) => (
+                <li
+                  key={it.productId}
+                  className="flex items-center gap-4 rounded-lg border border-white/5 bg-white/5 p-3 transition hover:bg-white/10"
+                >
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-slate-300">
+                    {i + 1}
+                  </div>
+                  <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
+                    <FrameThumbnail productId={it.productId} imageFallback={it.productImage} alt={it.productName} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-white">{it.productName}</p>
+                    <p className="text-xs text-slate-400">
+                      {it._sum.quantity} sold · {formatPrice(it._sum.subtotal ?? 0)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="Recent orders" right={
+          <Link href="/admin/orders" className="inline-flex items-center gap-1 text-xs font-semibold text-orange-300 hover:text-orange-200">
+            View all <ArrowUpRight size={12} />
+          </Link>
+        }>
+          {recent.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-500">No orders yet.</p>
+          ) : (
+            <ul className="divide-y divide-white/5">
+              {recent.map((o) => (
+                <li key={o.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/admin/orders/${o.orderNumber}`}
+                      className="font-mono text-sm font-semibold text-white hover:text-orange-300"
+                    >
+                      {o.orderNumber}
+                    </Link>
+                    <p className="truncate text-xs text-slate-500">{o.guestEmail}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[o.status]}`}>
+                    {o.status}
+                  </span>
+                  <p className="shrink-0 text-sm font-semibold text-white">
+                    {formatPrice(o.total)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </section>
     </div>
   );
 }
 
-function StatCard({ label, value, subtle, icon: Icon, tone }) {
+function StatCard({ label, value, icon: Icon, gradient, ring, iconClass }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/5 p-5 shadow-sm transition hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl hover:shadow-slate-950/20">
-      <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${tone}`}>
-        <Icon size={18} />
+    <div className={`relative overflow-hidden rounded-xl border border-white/5 bg-slate-900/60 p-4 shadow-sm ring-1 ${ring}`}>
+      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${gradient}`} />
+      <div className="relative flex items-center justify-between">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{label}</p>
+          <p className="mt-1.5 text-2xl font-bold text-white">{value}</p>
+        </div>
+        <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconClass}`}>
+          <Icon size={18} />
+        </div>
       </div>
-      <p className="mt-4 text-2xl font-bold text-white">{value}</p>
-      <p className="mt-1 text-sm font-semibold text-slate-100">{label}</p>
-      {subtle && <p className="mt-1 text-xs text-slate-500">{subtle}</p>}
     </div>
+  );
+}
+
+function Panel({ title, subtitle, right, children }) {
+  return (
+    <section className="rounded-xl border border-white/5 bg-slate-900/60 p-5 shadow-sm">
+      <header className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-slate-300">{title}</h2>
+          {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+        </div>
+        {right}
+      </header>
+      {children}
+    </section>
   );
 }

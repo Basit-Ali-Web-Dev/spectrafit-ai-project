@@ -1,8 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import NavbarWrapper from "@/components/NavbarWrapper";
-import AIChatbot from "@/components/AIChatbotPanel";
+import SiteChrome from "@/components/SiteChrome";
 import { Providers } from "@/components/Providers";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,14 +22,11 @@ export default function RootLayout({ children }) {
   return (
     <html suppressHydrationWarning lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-950`}
       >
         <Providers>
-          {/* Navbar logic yahan nahi, wrapper handle karega */}
-          <NavbarWrapper />
-
+          <SiteChrome />
           {children}
-          <AIChatbot />
         </Providers>
       </body>
     </html>

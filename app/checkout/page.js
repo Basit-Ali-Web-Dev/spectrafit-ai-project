@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Order summary uses the same local product images as the cart. */
-
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { ChevronLeft, Lock, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { formatPrice } from "@/lib/productCatalog";
 import { useCartStore } from "@/stores/useCartStore";
+import FrameThumbnail from "@/components/FrameThumbnail";
 
 const emptyAddress = {
   fullName: "",
@@ -222,11 +221,9 @@ export default function CheckoutPage() {
               <ul className="mt-5 space-y-4">
                 {items.map((item) => (
                   <li key={item.id} className="flex gap-3">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-14 w-20 shrink-0 rounded-lg border border-white/10 bg-white/5 object-contain p-1"
-                    />
+                    <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
+                      <FrameThumbnail productId={item.id} imageFallback={item.image} alt={item.name} />
+                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-white">{item.name}</p>
                       <p className="text-xs text-slate-400">Qty {item.quantity}</p>
@@ -318,12 +315,16 @@ function AddressFields({ address, onChange }) {
   );
 }
 
-function Field({ label, value, onChange, ...rest }) {
+function Field({ label, value, onChange, required, ...rest }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-slate-400">{label}</span>
+      <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+        {label}
+        {required && <span className="ml-0.5 text-rose-400">*</span>}
+      </span>
       <input
         {...rest}
+        required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="block w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-orange-500/60 focus:bg-white/10 focus:ring-2 focus:ring-orange-500/20"
