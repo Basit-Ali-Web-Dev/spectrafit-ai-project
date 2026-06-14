@@ -2,14 +2,17 @@
 
 /* eslint-disable @next/next/no-img-element -- Fallback uses local PNG previews. */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Glasses } from "lucide-react";
 import { getProductById } from "@/lib/productCatalog";
 import { TRY_ON_FRAMES } from "@/lib/tryOnCatalog";
 
 const FRAME_MAP = Object.fromEntries(TRY_ON_FRAMES.map((f) => [f.id, f]));
 
 // Renders a still 3D model snapshot via <model-viewer> when the product has
-// a glb file in TRY_ON_FRAMES, otherwise falls back to a flat PNG.
+// a glb file in TRY_ON_FRAMES, otherwise falls back to a flat PNG. If the
+// PNG itself 404s (legacy products with stale image paths), shows a styled
+// placeholder rather than the browser's broken-image icon.
 // Wrap in a sized container — this fills its parent.
 export default function FrameThumbnail({
   productId,
@@ -33,6 +36,8 @@ export default function FrameThumbnail({
   const glbSrc = frame?.glbSrc;
   const fallback = imageFallback || product?.image || frame?.previewSrc;
   const altText = alt || product?.name || frame?.name || "Frame preview";
+
+  const [imgFailed, setImgFailed] = useState(false);
 
   if (glbSrc) {
     return (
@@ -62,11 +67,39 @@ export default function FrameThumbnail({
     );
   }
 
+  if (!fallback || imgFailed) {
+    return <Placeholder name={altText} className={className} />;
+  }
+
   return (
     <img
       src={fallback}
       alt={altText}
+      onError={() => setImgFailed(true)}
       className={`h-full w-full object-contain ${className}`}
     />
+  );
+}
+
+function Placeholder({ name, className }) {
+  const initials = (name || "?")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <div
+      className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 ${className}`}
+      aria-label={name}
+    >
+      <div className="flex flex-col items-center gap-0.5 text-slate-500">
+        <Glasses size={20} />
+        <span className="text-[9px] font-bold uppercase tracking-[0.14em]">
+          {initials}
+        </span>
+      </div>
+    </div>
   );
 }
