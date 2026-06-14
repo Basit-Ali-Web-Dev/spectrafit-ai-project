@@ -60,6 +60,52 @@ model OrderCounter {
   value Int @default(0)
 }
 
+// The shop's catalog. Seeded from lib/tryOnCatalog.js at first run; later
+// the admin product-management panel will CRUD this table directly.
+// `slug` is the public URL key (matches a TRY_ON_FRAMES.id for 3D-enabled
+// products). JSON-string fields are SQLite-friendly arrays.
+model Product {
+  id                    String   @id @default(cuid())
+  slug                  String   @unique
+  name                  String
+  description           String
+  price                 Float
+  category              String
+
+  tag                   String?
+
+  // 3D try-on assets (null = no live try-on for this product).
+  glbSrc                String?
+  previewSrc            String?
+  assetSrc              String?
+
+  // Catalog specs
+  styleFamily           String?
+  frameShape            String?
+  lensType              String?
+  material              String?
+  fit                   String?
+  bridgeFit             String?
+
+  // Lifestyle / matching (stored as JSON strings).
+  bestFaceShapes        String?
+  occasions             String?
+  styleKeywords         String?
+
+  recommendationSummary String?
+  trendScore            Int      @default(50)
+
+  // Inventory
+  stock                 Int      @default(10)
+  active                Boolean  @default(true)
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([category])
+  @@index([active])
+}
+
 model Order {
   id              String      @id @default(cuid())
   orderNumber     String      @unique

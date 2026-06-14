@@ -8,6 +8,7 @@ import { ChevronLeft, Lock, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { formatPrice } from "@/lib/productCatalog";
 import { useCartStore } from "@/stores/useCartStore";
 import FrameThumbnail from "@/components/FrameThumbnail";
+import SavedAddressPicker from "@/components/SavedAddressPicker";
 
 const emptyAddress = {
   fullName: "",
@@ -33,6 +34,9 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedShippingId, setSelectedShippingId] = useState(null);
+  const [selectedBillingId, setSelectedBillingId] = useState(null);
 
   useEffect(() => {
     if (status === "authenticated" && session?.user?.email) {
@@ -42,6 +46,47 @@ export default function CheckoutPage() {
       );
     }
   }, [status, session]);
+
+  // Fetch saved addresses for logged-in users; auto-apply the default.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+    fetch("/api/account/addresses")
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const list = data?.addresses ?? [];
+        setSavedAddresses(list);
+        const def = list.find((a) => a.isDefault) ?? list[0];
+        if (def) {
+          applyAddress(setShipping, def);
+          setSelectedShippingId(def.id);
+          setPhone((p) => p || def.phone);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status]);
+
+  const pickShipping = (a) => {
+    applyAddress(setShipping, a);
+    setSelectedShippingId(a.id);
+    setPhone(a.phone);
+  };
+  const clearShipping = () => {
+    setShipping(emptyAddress);
+    setSelectedShippingId(null);
+  };
+  const pickBilling = (a) => {
+    applyAddress(setBilling, a);
+    setSelectedBillingId(a.id);
+  };
+  const clearBilling = () => {
+    setBilling(emptyAddress);
+    setSelectedBillingId(null);
+  };
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -154,7 +199,19 @@ export default function CheckoutPage() {
             </Section>
 
             <Section icon={<Truck size={18} />} tone="cyan" title="Shipping address">
-              <AddressFields address={shipping} onChange={setShipping} />
+              <SavedAddressPicker
+                addresses={savedAddresses}
+                selectedId={selectedShippingId}
+                onPick={pickShipping}
+                onClear={clearShipping}
+              />
+              <AddressFields
+                address={shipping}
+                onChange={(next) => {
+                  setShipping(next);
+                  setSelectedShippingId(null);
+                }}
+              />
             </Section>
 
             <Section
@@ -178,7 +235,21 @@ export default function CheckoutPage() {
                   Billing address will match your shipping address.
                 </p>
               ) : (
-                <AddressFields address={billing} onChange={setBilling} />
+                <>
+                  <SavedAddressPicker
+                    addresses={savedAddresses}
+                    selectedId={selectedBillingId}
+                    onPick={pickBilling}
+                    onClear={clearBilling}
+                  />
+                  <AddressFields
+                    address={billing}
+                    onChange={(next) => {
+                      setBilling(next);
+                      setSelectedBillingId(null);
+                    }}
+                  />
+                </>
               )}
             </Section>
 
@@ -296,6 +367,19 @@ function Section({ icon, tone = "orange", title, subtitle, right, children }) {
       {children}
     </section>
   );
+}
+
+// Map a saved Address row into the address-form shape used by AddressFields.
+function applyAddress(setter, a) {
+  setter({
+    fullName: a.fullName,
+    phone: a.phone,
+    street: a.street,
+    city: a.city,
+    state: a.state,
+    postalCode: a.postalCode,
+    country: a.country,
+  });
 }
 
 function AddressFields({ address, onChange }) {

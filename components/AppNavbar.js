@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Brain, Camera, Crown, Home, Share2, Zap } from "lucide-react";
+import { Brain, Camera, Crown, Home, Share2, ShoppingBag, Zap } from "lucide-react";
 import CartButton from "./CartButton";
 import UserMenu from "./UserMenu";
 
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Home },
+  { name: "Shop", href: "/shop", icon: ShoppingBag },
   { name: "Try-On", href: "/virtual-try-on", icon: Camera },
   { name: "Insights", href: "/ai-insights", icon: Brain },
   { name: "Social", href: "/social", icon: Share2 },

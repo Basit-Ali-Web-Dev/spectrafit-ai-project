@@ -4,13 +4,14 @@ dotenv.config();
 
 import { PrismaClient } from "../lib/generated/prisma/index.js";
 import bcrypt from "bcryptjs";
+import { TRY_ON_FRAMES } from "../lib/tryOnCatalog.js";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  // 1. Admin user
   const adminEmail = "admin@spectrafit.local";
   const adminPassword = "admin123";
-
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
   await prisma.user.upsert({
@@ -24,14 +25,75 @@ async function main() {
     },
   });
 
+  // 2. Order counter
   await prisma.orderCounter.upsert({
     where: { id: 1 },
     update: {},
     create: { id: 1, value: 0 },
   });
 
+  // 3. Products — one row per try-on frame.
+  let productsAdded = 0;
+  for (const frame of TRY_ON_FRAMES) {
+    if (typeof frame.price !== "number") continue;
+    const data = {
+      slug: frame.id,
+      name: frame.name,
+      description: frame.description ?? "",
+      price: frame.price,
+      category: frame.category ?? "Frames",
+      tag: frame.tag ?? null,
+      glbSrc: frame.glbSrc ?? null,
+      previewSrc: frame.previewSrc ?? null,
+      assetSrc: frame.assetSrc ?? null,
+      styleFamily: frame.styleFamily ?? null,
+      frameShape: frame.frameShape ?? null,
+      lensType: frame.lensType ?? null,
+      material: frame.material ?? null,
+      fit: frame.fit ?? null,
+      bridgeFit: frame.bridgeFit ?? null,
+      bestFaceShapes: frame.bestFaceShapes
+        ? JSON.stringify(frame.bestFaceShapes)
+        : null,
+      occasions: frame.occasions ? JSON.stringify(frame.occasions) : null,
+      styleKeywords: frame.styleKeywords
+        ? JSON.stringify(frame.styleKeywords)
+        : null,
+      recommendationSummary: frame.recommendationSummary ?? null,
+      trendScore: frame.recommendation?.trendBase ?? 50,
+    };
+    await prisma.product.upsert({
+      where: { slug: frame.id },
+      // Keep stock + active untouched on re-seed so manual admin edits stick.
+      update: {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        category: data.category,
+        tag: data.tag,
+        glbSrc: data.glbSrc,
+        previewSrc: data.previewSrc,
+        assetSrc: data.assetSrc,
+        styleFamily: data.styleFamily,
+        frameShape: data.frameShape,
+        lensType: data.lensType,
+        material: data.material,
+        fit: data.fit,
+        bridgeFit: data.bridgeFit,
+        bestFaceShapes: data.bestFaceShapes,
+        occasions: data.occasions,
+        styleKeywords: data.styleKeywords,
+        recommendationSummary: data.recommendationSummary,
+        trendScore: data.trendScore,
+      },
+      create: { ...data, stock: 10, active: true },
+    });
+    productsAdded++;
+  }
+
   console.log("Seed complete.");
   console.log(`  Admin login: ${adminEmail} / ${adminPassword}`);
+  console.log(`  Products upserted: ${productsAdded}`);
 }
 
 main()

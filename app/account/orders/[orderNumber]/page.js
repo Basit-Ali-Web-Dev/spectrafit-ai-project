@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import OrderDetailView from "@/components/OrderDetailView";
+import CancelOrderButton from "@/components/CancelOrderButton";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +21,18 @@ export default async function AccountOrderDetailPage({ params }) {
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/account/orders"
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
-      >
-        <ChevronLeft size={16} />
-        Back to my orders
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/account/orders"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
+        >
+          <ChevronLeft size={16} />
+          Back to my orders
+        </Link>
+        {order.status === "PENDING" && (
+          <CancelOrderButton orderNumber={order.orderNumber} />
+        )}
+      </div>
       <OrderDetailView
         order={{
           ...order,

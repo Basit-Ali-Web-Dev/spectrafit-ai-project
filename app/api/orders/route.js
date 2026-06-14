@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getProductById } from "@/lib/productCatalog";
 import { prisma } from "@/lib/prisma";
 import { nextOrderNumber } from "@/lib/orderNumber";
 import { auth } from "@/auth";
@@ -43,21 +42,45 @@ export async function POST(request) {
 
   const { email, phone, shipping, billing, notes, items } = parsed.data;
 
-  // Validate items against the server-side catalog so the client can't fake prices.
+  // Look up each cart item against the live Product table so the server is
+  // the price + stock authority. Aggregate quantities for the same product
+  // id so we charge / decrement once.
+  const grouped = new Map();
+  for (const it of items) {
+    const qty = Math.floor(it.quantity);
+    grouped.set(it.id, (grouped.get(it.id) ?? 0) + qty);
+  }
+
+  const productIds = [...grouped.keys()];
+  const products = await prisma.product.findMany({
+    where: { slug: { in: productIds }, active: true },
+  });
+  const productBySlug = Object.fromEntries(products.map((p) => [p.slug, p]));
+
   const orderItems = [];
-  for (const item of items) {
-    const product = getProductById(item.id);
+  for (const [slug, qty] of grouped) {
+    const product = productBySlug[slug];
     if (!product) {
       return NextResponse.json(
-        { error: `Product "${item.id}" is no longer available.` },
+        { error: `"${slug}" is no longer available.` },
         { status: 400 }
       );
     }
-    const qty = Math.floor(item.quantity);
+    if (product.stock < qty) {
+      return NextResponse.json(
+        {
+          error:
+            product.stock === 0
+              ? `${product.name} is out of stock.`
+              : `Only ${product.stock} of ${product.name} left.`,
+        },
+        { status: 409 }
+      );
+    }
     orderItems.push({
-      productId: product.id,
+      productId: product.slug,
       productName: product.name,
-      productImage: product.image,
+      productImage: product.previewSrc ?? product.assetSrc ?? "",
       price: product.price,
       quantity: qty,
       subtotal: Number((product.price * qty).toFixed(2)),
@@ -72,6 +95,13 @@ export async function POST(request) {
   const itemCount = orderItems.reduce((sum, it) => sum + it.quantity, 0);
 
   const order = await prisma.$transaction(async (tx) => {
+    // Decrement stock atomically with the order create.
+    for (const it of orderItems) {
+      await tx.product.update({
+        where: { slug: it.productId },
+        data: { stock: { decrement: it.quantity } },
+      });
+    }
     const orderNumber = await nextOrderNumber(tx);
     return tx.order.create({
       data: {
