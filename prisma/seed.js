@@ -8,6 +8,19 @@ import { TRY_ON_FRAMES } from "../lib/tryOnCatalog.js";
 
 const prisma = new PrismaClient();
 
+// Map the verbose marketing categories from tryOnCatalog (Pilot Sunglasses,
+// Everyday Optical, Premium Sunglasses, Performance Sunglasses, etc.) into
+// a small canonical set so the shop's category filter doesn't end up with
+// 12 buckets of count=1. Falls back to Optical for anything unrecognized.
+function canonicalCategory(verbose) {
+  if (!verbose) return "Optical";
+  const s = verbose.toLowerCase();
+  if (s.includes("performance") || s.includes("sport") || s.includes("wrap")) return "Sport";
+  if (s.includes("sun")) return "Sunglasses";
+  if (s.includes("fashion") || s.includes("creative") || s.includes("statement")) return "Fashion";
+  return "Optical";
+}
+
 async function main() {
   // 1. Admin user
   const adminEmail = "admin@spectrafit.local";
@@ -41,7 +54,7 @@ async function main() {
       name: frame.name,
       description: frame.description ?? "",
       price: frame.price,
-      category: frame.category ?? "Frames",
+      category: canonicalCategory(frame.category),
       tag: frame.tag ?? null,
       glbSrc: frame.glbSrc ?? null,
       previewSrc: frame.previewSrc ?? null,

@@ -26,19 +26,35 @@ export default async function ProductDetailPage({ params }) {
   const occasions = safeJson(product.occasions);
   const styleKeywords = safeJson(product.styleKeywords);
 
-  // Similar frames: same style family OR overlapping keywords.
-  const similar = await prisma.product.findMany({
-    where: {
-      slug: { not: slug },
-      active: true,
-      OR: [
-        product.styleFamily ? { styleFamily: product.styleFamily } : null,
-        ...styleKeywords.map((k) => ({ styleKeywords: { contains: `"${k}"` } })),
-      ].filter(Boolean),
-    },
-    take: 4,
-    orderBy: { trendScore: "desc" },
-  });
+  // Similar frames — try a strong match first, then top up with same-category
+  // frames so the strip is never empty.
+  const strongOr = [
+    product.styleFamily ? { styleFamily: product.styleFamily } : null,
+    ...styleKeywords.map((k) => ({ styleKeywords: { contains: `"${k}"` } })),
+  ].filter(Boolean);
+
+  const strongMatches = strongOr.length
+    ? await prisma.product.findMany({
+        where: { slug: { not: slug }, active: true, OR: strongOr },
+        take: 4,
+        orderBy: { trendScore: "desc" },
+      })
+    : [];
+
+  let similar = strongMatches;
+  if (similar.length < 4) {
+    const excludeSlugs = [slug, ...similar.map((s) => s.slug)];
+    const filler = await prisma.product.findMany({
+      where: {
+        slug: { notIn: excludeSlugs },
+        active: true,
+        category: product.category,
+      },
+      take: 4 - similar.length,
+      orderBy: { trendScore: "desc" },
+    });
+    similar = [...similar, ...filler];
+  }
 
   const specs = [
     { label: "Frame shape", value: product.frameShape },
