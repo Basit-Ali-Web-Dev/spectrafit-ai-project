@@ -28,8 +28,16 @@ function dayKey(d) {
   return d.toISOString().slice(0, 10);
 }
 
-function dayLabel(d) {
+function shortDayLabel(d) {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function fullDayLabel(d) {
+  return d.toLocaleDateString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 export default async function AdminDashboardPage() {
@@ -93,8 +101,9 @@ export default async function AdminDashboardPage() {
     const key = dayKey(o.createdAt);
     if (key in dayTotals) dayTotals[key] += o.total;
   }
-  const trendPoints = days.map((d, i) => ({
-    label: i % 2 === 0 ? dayLabel(d) : "",
+  const trendPoints = days.map((d) => ({
+    shortLabel: shortDayLabel(d),
+    fullLabel: fullDayLabel(d),
     value: dayTotals[dayKey(d)],
   }));
 

@@ -46,9 +46,10 @@ export default function FrameThumbnail({
           disable-zoom
           disable-pan
           disable-tap
-          shadow-intensity="0.6"
+          shadow-intensity="0.4"
           exposure="1.2"
-          camera-orbit="0deg 75deg 4m"
+          field-of-view="22deg"
+          camera-orbit="0deg 78deg auto"
           style={{
             display: "block",
             width: "100%",
