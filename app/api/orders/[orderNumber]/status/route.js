@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { adjustStockInTx } from "@/lib/stockMovements";
 
 const STATUSES = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"];
 
@@ -38,21 +39,30 @@ export async function PATCH(request, { params }) {
   const becomingCancelled = newStatus === "CANCELLED";
 
   const order = await prisma.$transaction(async (tx) => {
-    // Cancelling a live order → return stock.
     if (becomingCancelled && !wasCancelled) {
+      // Cancelling a live order → return stock.
       for (const item of existing.items) {
-        await tx.product.update({
+        const product = await tx.product.findUnique({
           where: { slug: item.productId },
-          data: { stock: { increment: item.quantity } },
+          select: { id: true, stock: true, slug: true },
+        });
+        if (!product) continue;
+        await adjustStockInTx(tx, product, item.quantity, "ORDER_CANCELLED", {
+          orderNumber,
+          userId: session.user.id,
         });
       }
-    }
-    // Re-activating a cancelled order → re-decrement stock.
-    if (wasCancelled && !becomingCancelled) {
+    } else if (wasCancelled && !becomingCancelled) {
+      // Re-activating a cancelled order → re-decrement stock.
       for (const item of existing.items) {
-        await tx.product.update({
+        const product = await tx.product.findUnique({
           where: { slug: item.productId },
-          data: { stock: { decrement: item.quantity } },
+          select: { id: true, stock: true, slug: true },
+        });
+        if (!product) continue;
+        await adjustStockInTx(tx, product, -item.quantity, "ORDER_REACTIVATED", {
+          orderNumber,
+          userId: session.user.id,
         });
       }
     }

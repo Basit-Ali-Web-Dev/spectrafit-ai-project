@@ -8,12 +8,14 @@ import {
   LayoutGrid,
   LogOut,
   Package,
+  ShoppingBag,
   Users,
 } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutGrid },
   { href: "/admin/orders", label: "Orders", icon: Package },
+  { href: "/admin/products", label: "Products", icon: ShoppingBag },
   { href: "/admin/users", label: "Users", icon: Users },
 ];
 

@@ -23,6 +23,14 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum StockReason {
+  ORDER_PLACED
+  ORDER_CANCELLED
+  ORDER_REACTIVATED
+  MANUAL_ADJUST
+  INITIAL_SEED
+}
+
 model User {
   id           String    @id @default(cuid())
   name         String
@@ -104,6 +112,28 @@ model Product {
 
   @@index([category])
   @@index([active])
+
+  movements StockMovement[]
+}
+
+// Audit trail for stock changes. Every Product.stock mutation should write
+// one row here so the admin can see how stock got to its current value.
+model StockMovement {
+  id        String      @id @default(cuid())
+  productId String
+  delta     Int         // signed: -2 for placing 2-item order, +2 for cancel
+  before    Int
+  after     Int
+  reason    StockReason
+  note      String?
+  orderNumber String?   // populated for order-driven movements
+  userId    String?     // admin who triggered MANUAL_ADJUST (null for system)
+  createdAt DateTime    @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([createdAt])
 }
 
 model Order {

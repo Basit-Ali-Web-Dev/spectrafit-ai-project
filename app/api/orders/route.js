@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { nextOrderNumber } from "@/lib/orderNumber";
+import { adjustStockInTx } from "@/lib/stockMovements";
 import { auth } from "@/auth";
 
 const addressSchema = z.object({
@@ -95,14 +96,15 @@ export async function POST(request) {
   const itemCount = orderItems.reduce((sum, it) => sum + it.quantity, 0);
 
   const order = await prisma.$transaction(async (tx) => {
-    // Decrement stock atomically with the order create.
+    const orderNumber = await nextOrderNumber(tx);
+    // Decrement stock + log a StockMovement per item.
     for (const it of orderItems) {
-      await tx.product.update({
-        where: { slug: it.productId },
-        data: { stock: { decrement: it.quantity } },
+      const product = productBySlug[it.productId];
+      await adjustStockInTx(tx, product, -it.quantity, "ORDER_PLACED", {
+        orderNumber,
+        userId: session?.user?.id ?? null,
       });
     }
-    const orderNumber = await nextOrderNumber(tx);
     return tx.order.create({
       data: {
         orderNumber,

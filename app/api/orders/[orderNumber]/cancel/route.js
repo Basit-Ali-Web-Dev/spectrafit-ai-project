@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { adjustStockInTx } from "@/lib/stockMovements";
 
 // POST /api/orders/ORD-XXXXXX/cancel
 // Lets the owning customer cancel their own order while it's still PENDING.
-// Restores stock for every item. Admins should keep using the status PATCH
-// endpoint so they get the full status machine (and audit fits there).
+// Restores stock for every item + logs a StockMovement per restored line.
 export async function POST(request, { params }) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -32,9 +32,14 @@ export async function POST(request, { params }) {
 
   const updated = await prisma.$transaction(async (tx) => {
     for (const item of order.items) {
-      await tx.product.update({
+      const product = await tx.product.findUnique({
         where: { slug: item.productId },
-        data: { stock: { increment: item.quantity } },
+        select: { id: true, stock: true, slug: true },
+      });
+      if (!product) continue;
+      await adjustStockInTx(tx, product, item.quantity, "ORDER_CANCELLED", {
+        orderNumber,
+        userId: session.user.id,
       });
     }
     return tx.order.update({
