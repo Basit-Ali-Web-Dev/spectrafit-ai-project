@@ -41,8 +41,10 @@ export default auth((req) => {
 });
 
 export const config = {
-  // Run on everything except the auth API, Next internals, and static assets.
+  // Run on everything except API routes, Next internals, and static assets.
+  // API routes handle their own auth — the admin-pin redirect would
+  // otherwise turn a PATCH/POST into a 307 to an HTML page.
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|glasses|models|mediapipe).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|glasses|models|mediapipe).*)",
   ],
 };
