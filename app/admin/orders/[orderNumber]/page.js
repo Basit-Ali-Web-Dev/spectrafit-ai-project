@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Shield } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import OrderDetailView from "@/components/OrderDetailView";
 import AdminOrderStatusForm from "@/components/AdminOrderStatusForm";
@@ -21,29 +21,35 @@ export default async function AdminOrderDetailPage({ params }) {
     <div className="space-y-4">
       <Link
         href="/admin/orders"
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+        className="inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
       >
         <ChevronLeft size={16} />
         Back to orders
       </Link>
 
-      <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-violet-700">
-          Admin controls
-        </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+      <section className="rounded-lg border border-violet-400/30 bg-violet-500/10 p-6 shadow-sm">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30">
+            <Shield size={16} />
+          </div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">
+            Admin controls
+          </p>
+        </div>
+
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Customer</p>
-            <p className="mt-1 text-sm text-slate-900">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-200">Customer</p>
+            <p className="mt-1.5 text-sm font-semibold text-white">
               {order.user
                 ? `${order.user.name} (${order.user.email})`
                 : `${order.guestEmail} (guest)`}
             </p>
-            <p className="text-sm text-slate-600">{order.guestPhone}</p>
+            <p className="text-sm text-slate-300">{order.guestPhone}</p>
           </div>
           <AdminOrderStatusForm orderNumber={order.orderNumber} status={order.status} />
         </div>
-      </div>
+      </section>
 
       <OrderDetailView
         order={{

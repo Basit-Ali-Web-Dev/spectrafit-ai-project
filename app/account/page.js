@@ -17,29 +17,38 @@ export default async function AccountProfilePage() {
   });
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-bold text-slate-900">Profile</h2>
-        <dl className="mt-4 space-y-3 text-sm">
-          <Field label="Name" value={user.name} />
-          <Field label="Email" value={user.email} />
-          <Field label="Role" value={user.role} />
+    <div className="space-y-4">
+      <section className="rounded-lg border border-white/10 bg-white/5 p-6 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">Profile</p>
+        <h2 className="mt-1 text-lg font-semibold text-white">{user.name}</h2>
+        <p className="text-sm text-slate-400">{user.email}</p>
+
+        <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+          <Field label="Role" value={user.role} accent={user.role === "ADMIN" ? "violet" : "slate"} />
+          <Field label="Total orders" value={user._count.orders} accent="orange" />
           <Field
             label="Member since"
             value={new Date(user.createdAt).toLocaleDateString()}
+            accent="cyan"
           />
-          <Field label="Total orders" value={user._count.orders} />
         </dl>
       </section>
     </div>
   );
 }
 
-function Field({ label, value }) {
+const ACCENT_STYLES = {
+  orange: "text-orange-300",
+  cyan: "text-cyan-300",
+  violet: "text-violet-300",
+  slate: "text-slate-300",
+};
+
+function Field({ label, value, accent = "slate" }) {
   return (
-    <div className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0 last:pb-0">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-semibold text-slate-900">{value}</dd>
+    <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
+      <p className={`mt-1 text-lg font-semibold ${ACCENT_STYLES[accent]}`}>{value}</p>
     </div>
   );
 }

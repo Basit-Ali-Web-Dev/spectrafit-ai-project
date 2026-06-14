@@ -87,14 +87,16 @@ export default function CheckoutPage() {
 
   if (!items.length) {
     return (
-      <main className="min-h-[calc(100dvh-72px)] bg-slate-50 px-4 py-16">
-        <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-          <ShoppingBag size={36} className="mx-auto mb-3 text-slate-400" />
-          <h1 className="text-xl font-bold text-slate-900">Your cart is empty</h1>
-          <p className="mt-2 text-sm text-slate-500">Pick a frame to try on, then come back here.</p>
+      <main className="min-h-[calc(100dvh-72px)] bg-slate-950 px-4 py-16 text-white">
+        <div className="mx-auto max-w-md rounded-lg border border-white/10 bg-white/5 p-10 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-white/10 text-orange-200">
+            <ShoppingBag size={28} />
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-white">Your cart is empty</h1>
+          <p className="mt-2 text-sm text-slate-400">Pick a frame to try on, then come back here.</p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 font-semibold text-white hover:bg-orange-600"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition hover:bg-orange-600 active:scale-[0.98]"
           >
             <ChevronLeft size={16} />
             Continue shopping
@@ -105,35 +107,44 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-[calc(100dvh-72px)] bg-slate-50 px-4 py-10">
-      <div className="mx-auto max-w-5xl">
-        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900">
+    <main className="min-h-[calc(100dvh-72px)] bg-slate-950 px-4 py-10 text-white">
+      <div className="mx-auto max-w-6xl">
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
+        >
           <ChevronLeft size={16} />
           Back to shop
         </Link>
 
-        <h1 className="text-2xl font-bold text-slate-900">Checkout</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {session?.user
-            ? `Signed in as ${session.user.email}.`
-            : "Checking out as a guest? "}
-          {!session?.user && (
-            <Link
-              href={`/login?callbackUrl=${encodeURIComponent("/checkout")}`}
-              className="font-semibold text-orange-600 hover:underline"
-            >
-              Sign in to save this order to your account.
-            </Link>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Checkout</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+          Place your order.
+        </h1>
+        <p className="mt-2 text-sm text-slate-400">
+          {session?.user ? (
+            <>Signed in as <span className="text-slate-200">{session.user.email}</span>.</>
+          ) : (
+            <>
+              Checking out as a guest?{" "}
+              <Link
+                href={`/login?callbackUrl=${encodeURIComponent("/checkout")}`}
+                className="font-semibold text-orange-300 hover:text-orange-200"
+              >
+                Sign in to save this order to your account.
+              </Link>
+            </>
           )}
         </p>
 
         <form
           onSubmit={onSubmit}
-          className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
+          className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]"
         >
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Section
               icon={<Truck size={18} />}
+              tone="orange"
               title="Contact"
               subtitle="We'll use this to send you order updates."
             >
@@ -143,27 +154,28 @@ export default function CheckoutPage() {
               </div>
             </Section>
 
-            <Section icon={<Truck size={18} />} title="Shipping address">
+            <Section icon={<Truck size={18} />} tone="cyan" title="Shipping address">
               <AddressFields address={shipping} onChange={setShipping} />
             </Section>
 
             <Section
               icon={<Wallet size={18} />}
+              tone="fuchsia"
               title="Billing address"
               right={
-                <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-300">
                   <input
                     type="checkbox"
                     checked={sameAsShipping}
                     onChange={(e) => setSameAsShipping(e.target.checked)}
-                    className="h-4 w-4 cursor-pointer rounded border-slate-300 text-orange-500 focus:ring-orange-500"
+                    className="h-4 w-4 cursor-pointer rounded border-white/20 bg-white/10 text-orange-500 focus:ring-orange-500/40"
                   />
                   Same as shipping
                 </label>
               }
             >
               {sameAsShipping ? (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-400">
                   Billing address will match your shipping address.
                 </p>
               ) : (
@@ -178,18 +190,18 @@ export default function CheckoutPage() {
                 rows={3}
                 maxLength={500}
                 placeholder="Anything we should know? Delivery instructions, gift wrap, etc."
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+                className="block w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-orange-500/60 focus:bg-white/10 focus:ring-2 focus:ring-orange-500/20"
               />
             </Section>
 
-            <Section icon={<Wallet size={18} />} title="Payment">
-              <div className="flex items-start gap-3 rounded-lg border border-orange-200 bg-orange-50 p-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white">
-                  <Wallet size={16} />
+            <Section icon={<Wallet size={18} />} tone="violet" title="Payment">
+              <div className="flex items-start gap-3 rounded-lg border border-orange-400/30 bg-orange-500/10 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white shadow-lg shadow-orange-950/30">
+                  <Wallet size={18} />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900">Cash on Delivery</p>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <p className="font-semibold text-white">Cash on Delivery</p>
+                  <p className="mt-0.5 text-sm text-slate-300">
                     Pay in cash when your order arrives. No card needed.
                   </p>
                 </div>
@@ -199,29 +211,34 @@ export default function CheckoutPage() {
 
           {/* Summary sidebar */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900">Order summary</h2>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-6 shadow-xl shadow-slate-950/20 backdrop-blur">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">
+                Order summary
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-white">
+                {items.length} item{items.length !== 1 ? "s" : ""} in cart
+              </h2>
 
-              <ul className="mt-4 space-y-4">
+              <ul className="mt-5 space-y-4">
                 {items.map((item) => (
                   <li key={item.id} className="flex gap-3">
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="h-14 w-20 shrink-0 rounded-lg bg-slate-100 object-contain"
+                      className="h-14 w-20 shrink-0 rounded-lg border border-white/10 bg-white/5 object-contain p-1"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">{item.name}</p>
-                      <p className="text-xs text-slate-500">Qty {item.quantity}</p>
+                      <p className="truncate text-sm font-semibold text-white">{item.name}</p>
+                      <p className="text-xs text-slate-400">Qty {item.quantity}</p>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-white">
                       {formatPrice(item.price * item.quantity)}
                     </p>
                   </li>
                 ))}
               </ul>
 
-              <dl className="mt-6 space-y-2 border-t border-slate-200 pt-4 text-sm">
+              <dl className="mt-6 space-y-2 border-t border-white/10 pt-4 text-sm">
                 <Row label="Subtotal" value={formatPrice(subtotal)} />
                 <Row
                   label="Shipping"
@@ -231,7 +248,7 @@ export default function CheckoutPage() {
               </dl>
 
               {error && (
-                <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                <p className="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
                   {error}
                 </p>
               )}
@@ -239,7 +256,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="mt-6 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition hover:-translate-y-0.5 hover:bg-orange-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 <Lock size={16} />
                 {submitting ? "Placing order..." : `Place order — ${formatPrice(total)}`}
@@ -255,19 +272,26 @@ export default function CheckoutPage() {
   );
 }
 
-function Section({ icon, title, subtitle, right, children }) {
+const TONE_STYLES = {
+  orange: "bg-white/10 text-orange-200",
+  cyan: "bg-white/10 text-cyan-200",
+  fuchsia: "bg-white/10 text-fuchsia-200",
+  violet: "bg-white/10 text-violet-200",
+};
+
+function Section({ icon, tone = "orange", title, subtitle, right, children }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <header className="mb-4 flex items-start justify-between gap-3">
+    <section className="rounded-lg border border-white/10 bg-white/5 p-6 shadow-sm">
+      <header className="mb-5 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           {icon && (
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+            <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${TONE_STYLES[tone]}`}>
               {icon}
             </div>
           )}
           <div>
-            <h2 className="font-bold text-slate-900">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <h2 className="text-base font-semibold text-white">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-slate-400">{subtitle}</p>}
           </div>
         </div>
         {right}
@@ -297,12 +321,12 @@ function AddressFields({ address, onChange }) {
 function Field({ label, value, onChange, ...rest }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
+      <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-slate-400">{label}</span>
       <input
         {...rest}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+        className="block w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-orange-500/60 focus:bg-white/10 focus:ring-2 focus:ring-orange-500/20"
       />
     </label>
   );
@@ -311,8 +335,8 @@ function Field({ label, value, onChange, ...rest }) {
 function Row({ label, value, bold }) {
   return (
     <div className="flex items-center justify-between">
-      <dt className={bold ? "font-bold text-slate-900" : "text-slate-600"}>{label}</dt>
-      <dd className={bold ? "font-bold text-slate-900" : "font-semibold text-slate-900"}>{value}</dd>
+      <dt className={bold ? "font-semibold text-white" : "text-slate-400"}>{label}</dt>
+      <dd className={bold ? "text-lg font-bold text-white" : "font-semibold text-white"}>{value}</dd>
     </div>
   );
 }

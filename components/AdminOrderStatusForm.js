@@ -33,29 +33,29 @@ export default function AdminOrderStatusForm({ orderNumber, status }) {
   return (
     <form onSubmit={onSubmit}>
       <label className="block">
-        <span className="text-xs font-semibold uppercase tracking-wide text-violet-700">
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-violet-200">
           Update status
         </span>
-        <div className="mt-1 flex gap-2">
+        <div className="mt-1.5 flex gap-2">
           <select
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-violet-500"
+            className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-violet-400/60 focus:bg-white/10 focus:ring-2 focus:ring-violet-500/20"
           >
             {STATUSES.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s} className="bg-slate-900">{s}</option>
             ))}
           </select>
           <button
             type="submit"
             disabled={saving || value === status}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:bg-violet-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none"
           >
             {saving ? "Saving..." : "Save"}
           </button>
         </div>
       </label>
-      {error && <p className="mt-2 text-xs text-rose-700">{error}</p>}
+      {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
     </form>
   );
 }

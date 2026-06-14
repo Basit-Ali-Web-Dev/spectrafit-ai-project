@@ -17,51 +17,59 @@ export default async function AdminUsersPage() {
   });
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-sm">
       <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-5 py-3">Name</th>
-            <th className="px-5 py-3">Email</th>
-            <th className="px-5 py-3">Role</th>
-            <th className="px-5 py-3">Orders</th>
-            <th className="px-5 py-3">Total spent</th>
-            <th className="px-5 py-3">Joined</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {users.map((u) => {
-            const totalSpent = u.orders
-              .filter((o) => o.status !== "CANCELLED")
-              .reduce((sum, o) => sum + o.total, 0);
-            return (
-              <tr key={u.id} className="transition hover:bg-slate-50">
-                <td className="px-5 py-3 font-semibold text-slate-900">{u.name}</td>
-                <td className="px-5 py-3 text-slate-600">{u.email}</td>
-                <td className="px-5 py-3">
-                  <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
-                      u.role === "ADMIN"
-                        ? "bg-violet-100 text-violet-700"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {u.role}
-                  </span>
-                </td>
-                <td className="px-5 py-3 text-slate-600">{u.orders.length}</td>
-                <td className="px-5 py-3 font-semibold text-slate-900">
-                  {formatPrice(totalSpent)}
-                </td>
-                <td className="px-5 py-3 text-slate-500">
-                  {new Date(u.createdAt).toLocaleDateString()}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-white/10 bg-white/5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+            <tr>
+              <th className="px-5 py-3">Name</th>
+              <th className="px-5 py-3">Email</th>
+              <th className="px-5 py-3">Role</th>
+              <th className="px-5 py-3">Orders</th>
+              <th className="px-5 py-3">Total spent</th>
+              <th className="px-5 py-3">Joined</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {users.map((u) => {
+              const totalSpent = u.orders
+                .filter((o) => o.status !== "CANCELLED")
+                .reduce((sum, o) => sum + o.total, 0);
+              const initial = (u.name || u.email || "?")[0].toUpperCase();
+              return (
+                <tr key={u.id} className="transition hover:bg-white/5">
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 text-sm font-bold text-white">
+                        {initial}
+                      </div>
+                      <span className="font-semibold text-white">{u.name}</span>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3 text-slate-300">{u.email}</td>
+                  <td className="px-5 py-3">
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
+                        u.role === "ADMIN"
+                          ? "bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/30"
+                          : "bg-white/10 text-slate-300 ring-1 ring-white/10"
+                      }`}
+                    >
+                      {u.role}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-slate-300">{u.orders.length}</td>
+                  <td className="px-5 py-3 font-semibold text-white">
+                    {formatPrice(totalSpent)}
+                  </td>
+                  <td className="px-5 py-3 text-slate-400">
+                    {new Date(u.createdAt).toLocaleDateString()}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </section>
   );

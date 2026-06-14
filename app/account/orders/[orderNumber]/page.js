@@ -22,7 +22,7 @@ export default async function AccountOrderDetailPage({ params }) {
     <div className="space-y-4">
       <Link
         href="/account/orders"
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+        className="inline-flex items-center gap-1 text-sm font-medium text-slate-400 transition hover:text-white"
       >
         <ChevronLeft size={16} />
         Back to my orders
