@@ -21,6 +21,7 @@ export default function ProductCard({ product }) {
       id: product.slug,
       name: product.name,
       image: product.previewSrc ?? product.assetSrc ?? "",
+      glbSrc: product.glbSrc ?? null,
       price: product.price,
     });
     openCart();
@@ -36,6 +37,7 @@ export default function ProductCard({ product }) {
       <div className="relative aspect-[5/4] overflow-hidden bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.12),transparent_45%),linear-gradient(135deg,#020617_0%,#111827_52%,#1e293b_100%)]">
         <FrameThumbnail
           productId={product.slug}
+          glbSrc={product.glbSrc}
           imageFallback={product.previewSrc ?? product.assetSrc}
           alt={product.name}
         />

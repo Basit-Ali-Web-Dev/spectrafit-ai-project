@@ -1,0 +1,40 @@
+Admin product form: .glb upload + propagate glbSrc end-to-end
+
+Closes the gap where admin-created products would show only as static
+images while seeded products kept their 3D preview. Now an admin can
+upload a .glb in the same form as the image, and that model renders
+everywhere a thumbnail does: shop card, product detail hero, cart
+panel, checkout summary, order details (account + public + admin),
+and the admin dashboard "Top products" strip.
+
+Storage + APIs
+- lib/productImage.js gets saveProductGlb(file, slug) with a 10 MB
+  cap, accepts model/gltf-binary or application/octet-stream when
+  the filename ends in .glb. Saves to public/uploads/models/.
+- POST /api/admin/products and PATCH /api/admin/products/[slug] both
+  read an optional "glb" form field alongside the existing "image"
+  one and update Product.glbSrc accordingly.
+
+Component prop
+- FrameThumbnail accepts an explicit glbSrc prop. When given it wins
+  over the TRY_ON_FRAMES static lookup, so admin-created products
+  without a TRY_ON_FRAMES entry still get the 3D treatment.
+
+Threading the field through
+- AdminProductForm: new "3D model" picker next to the image picker
+  inside a single Media section. Live preview switches to model-viewer
+  when the product has an existing glbSrc.
+- ProductCard + AddToCartBox pass product.glbSrc to FrameThumbnail
+  and into addItem() so the cart store snapshots it.
+- Cart item shape gains glbSrc.
+- CartPanel + /checkout summary read item.glbSrc.
+- OrderDetailView reads item.productGlb.
+- Three pages (/orders/[orderNumber], /account/orders/[orderNumber],
+  /admin/orders/[orderNumber]) call new lib/orderEnrich.js helper to
+  decorate each order item with the current Product.glbSrc before
+  rendering. Historical PNGs stay in OrderItem.productImage and act
+  as the fallback when a product loses its glb later.
+- Admin dashboard top-products list does the same join.
+
+Uploads dir
+- public/uploads/models/ with a .gitkeep so the directory ships.

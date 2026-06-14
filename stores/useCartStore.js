@@ -8,6 +8,7 @@ function createCartItem(product) {
     id: product.id,
     name: product.name,
     image: product.image,
+    glbSrc: product.glbSrc ?? null,
     price: product.price,
     quantity: 1,
   };

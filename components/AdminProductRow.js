@@ -29,7 +29,12 @@ export default function AdminProductRow({ product }) {
       <td className="px-5 py-3">
         <div className="flex items-center gap-3">
           <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
-            <FrameThumbnail productId={product.slug} imageFallback={product.previewSrc} alt={product.name} />
+            <FrameThumbnail
+              productId={product.slug}
+              glbSrc={product.glbSrc}
+              imageFallback={product.previewSrc}
+              alt={product.name}
+            />
           </div>
           <div className="min-w-0">
             <Link

@@ -16,6 +16,7 @@ const FRAME_MAP = Object.fromEntries(TRY_ON_FRAMES.map((f) => [f.id, f]));
 // Wrap in a sized container — this fills its parent.
 export default function FrameThumbnail({
   productId,
+  glbSrc: glbSrcProp,
   imageFallback,
   alt,
   className = "",
@@ -33,7 +34,9 @@ export default function FrameThumbnail({
 
   const frame = FRAME_MAP[productId];
   const product = getProductById(productId);
-  const glbSrc = frame?.glbSrc;
+  // Explicit prop wins (lets admin-created products without TRY_ON_FRAMES
+  // entries still render in 3D when they have an uploaded glb).
+  const glbSrc = glbSrcProp ?? frame?.glbSrc;
   const fallback = imageFallback || product?.image || frame?.previewSrc;
   const altText = alt || product?.name || frame?.name || "Frame preview";
 

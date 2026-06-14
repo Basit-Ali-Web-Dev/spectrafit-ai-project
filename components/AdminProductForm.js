@@ -4,7 +4,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Save, Trash2, Upload, X } from "lucide-react";
+import { Boxes as Boxes3, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import FrameThumbnail from "./FrameThumbnail";
 
 const CATEGORIES = ["Sunglasses", "Optical", "Fashion", "Sport"];
@@ -53,6 +53,10 @@ export default function AdminProductForm({ mode = "new", initial = null }) {
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
 
+  const [glbFile, setGlbFile] = useState(null);
+  const [glbName, setGlbName] = useState(null);
+  const glbInputRef = useRef(null);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -71,6 +75,21 @@ export default function AdminProductForm({ mode = "new", initial = null }) {
     const reader = new FileReader();
     reader.onload = () => setImagePreview(reader.result);
     reader.readAsDataURL(file);
+  };
+
+  const onGlbPick = (file) => {
+    if (!file) {
+      setGlbFile(null);
+      setGlbName(null);
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith(".glb")) {
+      setError("3D model must be a .glb file.");
+      return;
+    }
+    setError("");
+    setGlbFile(file);
+    setGlbName(file.name);
   };
 
   const onSubmit = async (e) => {
@@ -101,10 +120,11 @@ export default function AdminProductForm({ mode = "new", initial = null }) {
 
     setSubmitting(true);
     let res;
-    if (imageFile) {
+    if (imageFile || glbFile) {
       const form = new FormData();
       form.append("data", JSON.stringify(payload));
-      form.append("image", imageFile);
+      if (imageFile) form.append("image", imageFile);
+      if (glbFile) form.append("glb", glbFile);
       res = await fetch(isEdit ? `/api/admin/products/${initial.slug}` : "/api/admin/products", {
         method: isEdit ? "PATCH" : "POST",
         body: form,
@@ -149,6 +169,10 @@ export default function AdminProductForm({ mode = "new", initial = null }) {
     }),
     [slug, name, imagePreview, initial]
   );
+  // Use the existing glb when no new file is staged; new glbs aren't
+  // previewable from a blob URL without piping through model-viewer in
+  // a streaming way, so we just show "ready to upload" + the existing.
+  const previewGlbSrc = glbFile ? null : initial?.glbSrc ?? null;
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -282,44 +306,104 @@ export default function AdminProductForm({ mode = "new", initial = null }) {
 
         {/* Sidebar: image + inventory */}
         <div className="space-y-6">
-          <Section title="Image">
-            <div className="space-y-3">
+          <Section title="Media">
+            <div className="space-y-4">
+              {/* Preview */}
               <div className="aspect-square overflow-hidden rounded-lg border border-white/10 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.12),transparent_45%),linear-gradient(135deg,#020617_0%,#111827_52%,#1e293b_100%)]">
-                {imagePreview ? (
+                {imagePreview && !previewGlbSrc ? (
                   <img src={imagePreview} alt="preview" className="h-full w-full object-contain" />
                 ) : (
-                  <FrameThumbnail productId={previewProduct.slug} imageFallback={previewProduct.previewSrc} alt={previewProduct.name || "preview"} />
+                  <FrameThumbnail
+                    productId={previewProduct.slug}
+                    glbSrc={previewGlbSrc}
+                    imageFallback={previewProduct.previewSrc}
+                    alt={previewProduct.name || "preview"}
+                  />
                 )}
               </div>
+              <p className="text-xs text-slate-500">
+                {previewGlbSrc
+                  ? "Showing 3D model. New uploads apply after Save."
+                  : "Showing the static image. Upload a .glb below to enable 3D."}
+              </p>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => onImagePick(e.target.files?.[0] ?? null)}
-                className="hidden"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
-                >
-                  <Upload size={14} />
-                  {imagePreview || initial?.previewSrc ? "Replace image" : "Upload image"}
-                </button>
-                {imageFile && (
+              {/* Image */}
+              <div>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+                  Static image
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => onImagePick(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => onImagePick(null)}
-                    className="rounded-lg border border-white/10 bg-white/5 px-2 text-slate-400 hover:bg-white/10"
-                    title="Clear selection"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
                   >
-                    <X size={14} />
+                    <Upload size={14} />
+                    {imagePreview || initial?.previewSrc ? "Replace image" : "Upload image"}
                   </button>
+                  {imageFile && (
+                    <button
+                      type="button"
+                      onClick={() => onImagePick(null)}
+                      className="rounded-lg border border-white/10 bg-white/5 px-2 text-slate-400 hover:bg-white/10"
+                      title="Clear selection"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-slate-500">PNG / JPEG / WebP, max 2 MB.</p>
+              </div>
+
+              {/* GLB */}
+              <div>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+                  3D model
+                </p>
+                <input
+                  ref={glbInputRef}
+                  type="file"
+                  accept=".glb,model/gltf-binary"
+                  onChange={(e) => onGlbPick(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => glbInputRef.current?.click()}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                  >
+                    <Boxes3 size={14} />
+                    {glbName || initial?.glbSrc ? "Replace 3D model" : "Upload 3D model (.glb)"}
+                  </button>
+                  {glbFile && (
+                    <button
+                      type="button"
+                      onClick={() => onGlbPick(null)}
+                      className="rounded-lg border border-white/10 bg-white/5 px-2 text-slate-400 hover:bg-white/10"
+                      title="Clear selection"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+                {glbName ? (
+                  <p className="mt-1 text-xs text-emerald-300">Ready to upload: {glbName}</p>
+                ) : initial?.glbSrc ? (
+                  <p className="mt-1 truncate text-xs text-slate-500" title={initial.glbSrc}>
+                    Current: <span className="font-mono">{initial.glbSrc.split("/").pop()}</span>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-xs text-slate-500">.glb file, max 10 MB. Optional.</p>
                 )}
               </div>
-              <p className="text-xs text-slate-500">PNG / JPEG / WebP, max 2 MB.</p>
             </div>
           </Section>
 

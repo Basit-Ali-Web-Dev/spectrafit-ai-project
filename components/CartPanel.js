@@ -80,7 +80,12 @@ export default function CartPanel({ open, onClose }) {
                 >
                   <div className="flex gap-4">
                     <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
-                      <FrameThumbnail productId={item.id} imageFallback={item.image} alt={item.name} />
+                      <FrameThumbnail
+                        productId={item.id}
+                        glbSrc={item.glbSrc}
+                        imageFallback={item.image}
+                        alt={item.name}
+                      />
                     </div>
 
                     <div className="min-w-0 flex-1">

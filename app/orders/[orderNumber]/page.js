@@ -4,6 +4,7 @@ import { ChevronLeft, LockKeyhole } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import OrderDetailView from "@/components/OrderDetailView";
+import { enrichOrderItemsWithGlb } from "@/lib/orderEnrich";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,8 @@ export default async function PublicOrderPage({ params, searchParams }) {
     );
   }
 
+  const enriched = await enrichOrderItemsWithGlb(order);
+
   return (
     <main className="min-h-[calc(100dvh-72px)] bg-slate-950 px-4 py-10 text-white">
       <div className="mx-auto max-w-4xl">
@@ -57,7 +60,7 @@ export default async function PublicOrderPage({ params, searchParams }) {
         </Link>
         <OrderDetailView
           order={{
-            ...order,
+            ...enriched,
             shippingAddress: JSON.parse(order.shippingAddress),
             billingAddress: JSON.parse(order.billingAddress),
           }}

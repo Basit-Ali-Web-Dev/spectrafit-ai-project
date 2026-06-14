@@ -4,6 +4,7 @@ import { ChevronLeft, Shield } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import OrderDetailView from "@/components/OrderDetailView";
 import AdminOrderStatusForm from "@/components/AdminOrderStatusForm";
+import { enrichOrderItemsWithGlb } from "@/lib/orderEnrich";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export default async function AdminOrderDetailPage({ params }) {
   });
 
   if (!order) notFound();
+
+  const enriched = await enrichOrderItemsWithGlb(order);
 
   return (
     <div className="space-y-6">
@@ -62,7 +65,7 @@ export default async function AdminOrderDetailPage({ params }) {
 
       <OrderDetailView
         order={{
-          ...order,
+          ...enriched,
           shippingAddress: JSON.parse(order.shippingAddress),
           billingAddress: JSON.parse(order.billingAddress),
         }}

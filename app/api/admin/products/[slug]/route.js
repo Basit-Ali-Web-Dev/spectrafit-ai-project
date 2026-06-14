@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/adminGuard";
 import { productCreateSchema, arraysToJson } from "@/lib/productSchema";
-import { saveProductImage } from "@/lib/productImage";
+import { saveProductImage, saveProductGlb } from "@/lib/productImage";
 
 const updateSchema = productCreateSchema.partial();
 
@@ -20,6 +20,7 @@ export async function PATCH(request, { params }) {
   const contentType = request.headers.get("content-type") || "";
   let raw;
   let imageFile = null;
+  let glbFile = null;
   if (contentType.includes("multipart/form-data")) {
     const form = await request.formData();
     const dataStr = form.get("data");
@@ -32,6 +33,7 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ error: "`data` is not valid JSON." }, { status: 400 });
     }
     imageFile = form.get("image");
+    glbFile = form.get("glb");
   } else {
     raw = await request.json().catch(() => null);
   }
@@ -48,15 +50,22 @@ export async function PATCH(request, { params }) {
   }
 
   let previewSrc;
-  if (imageFile) {
-    try {
+  let glbSrc;
+  try {
+    if (imageFile) {
       const url = await saveProductImage(imageFile, parsed.data.slug ?? slug);
       if (url) previewSrc = url;
-    } catch (err) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
+    } else if (parsed.data.previewSrc !== undefined) {
+      previewSrc = parsed.data.previewSrc;
     }
-  } else if (parsed.data.previewSrc !== undefined) {
-    previewSrc = parsed.data.previewSrc;
+    if (glbFile) {
+      const url = await saveProductGlb(glbFile, parsed.data.slug ?? slug);
+      if (url) glbSrc = url;
+    } else if (parsed.data.glbSrc !== undefined) {
+      glbSrc = parsed.data.glbSrc;
+    }
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
   }
 
   // Reject slug change if it would collide with another product.
@@ -74,6 +83,7 @@ export async function PATCH(request, { params }) {
 
   const updateData = arraysToJson(parsed.data);
   if (previewSrc !== undefined) updateData.previewSrc = previewSrc;
+  if (glbSrc !== undefined) updateData.glbSrc = glbSrc;
 
   const product = await prisma.product.update({
     where: { slug },

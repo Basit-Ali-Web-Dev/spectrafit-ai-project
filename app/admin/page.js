@@ -95,6 +95,18 @@ export default async function AdminDashboardPage() {
   );
   const totalOrders = statusCounts.reduce((sum, c) => sum + c._count._all, 0);
 
+  // Look up glbSrc for the top-products list so admin-created 3D products
+  // render the same way as the seeded TRY_ON_FRAMES entries.
+  const topProductRows = topItems.length
+    ? await prisma.product.findMany({
+        where: { slug: { in: topItems.map((it) => it.productId) } },
+        select: { slug: true, glbSrc: true },
+      })
+    : [];
+  const topGlbBySlug = Object.fromEntries(
+    topProductRows.map((r) => [r.slug, r.glbSrc])
+  );
+
   // Sales trend by day
   const dayTotals = Object.fromEntries(days.map((d) => [dayKey(d), 0]));
   for (const o of recentForTrend) {
@@ -196,7 +208,12 @@ export default async function AdminDashboardPage() {
                     {i + 1}
                   </div>
                   <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
-                    <FrameThumbnail productId={it.productId} imageFallback={it.productImage} alt={it.productName} />
+                    <FrameThumbnail
+                      productId={it.productId}
+                      glbSrc={topGlbBySlug[it.productId]}
+                      imageFallback={it.productImage}
+                      alt={it.productName}
+                    />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-white">{it.productName}</p>

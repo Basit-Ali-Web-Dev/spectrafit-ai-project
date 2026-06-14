@@ -31,6 +31,7 @@ export default function AddToCartBox({ product }) {
         id: product.slug,
         name: product.name,
         image: product.previewSrc ?? product.assetSrc ?? "",
+        glbSrc: product.glbSrc ?? null,
         price: product.price,
       });
     }

@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import OrderDetailView from "@/components/OrderDetailView";
 import CancelOrderButton from "@/components/CancelOrderButton";
+import { enrichOrderItemsWithGlb } from "@/lib/orderEnrich";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export default async function AccountOrderDetailPage({ params }) {
   });
 
   if (!order || order.userId !== session.user.id) notFound();
+
+  const enriched = await enrichOrderItemsWithGlb(order);
 
   return (
     <div className="space-y-4">
@@ -35,7 +38,7 @@ export default async function AccountOrderDetailPage({ params }) {
       </div>
       <OrderDetailView
         order={{
-          ...order,
+          ...enriched,
           shippingAddress: JSON.parse(order.shippingAddress),
           billingAddress: JSON.parse(order.billingAddress),
         }}

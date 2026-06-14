@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/adminGuard";
 import { productCreateSchema, arraysToJson } from "@/lib/productSchema";
-import { saveProductImage } from "@/lib/productImage";
+import { saveProductImage, saveProductGlb } from "@/lib/productImage";
 
 // POST /api/admin/products — create a new product.
 // Accepts either application/json (no image) or multipart/form-data
@@ -15,6 +15,7 @@ export async function POST(request) {
   const contentType = request.headers.get("content-type") || "";
   let raw;
   let imageFile = null;
+  let glbFile = null;
 
   if (contentType.includes("multipart/form-data")) {
     const form = await request.formData();
@@ -28,6 +29,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "`data` is not valid JSON." }, { status: 400 });
     }
     imageFile = form.get("image");
+    glbFile = form.get("glb");
   } else {
     raw = await request.json().catch(() => null);
   }
@@ -49,13 +51,18 @@ export async function POST(request) {
   }
 
   let previewSrc = parsed.data.previewSrc ?? null;
-  if (imageFile) {
-    try {
+  let glbSrc = parsed.data.glbSrc ?? null;
+  try {
+    if (imageFile) {
       const url = await saveProductImage(imageFile, parsed.data.slug);
       if (url) previewSrc = url;
-    } catch (err) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
     }
+    if (glbFile) {
+      const url = await saveProductGlb(glbFile, parsed.data.slug);
+      if (url) glbSrc = url;
+    }
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
   }
 
   const dataJson = arraysToJson(parsed.data);
@@ -63,7 +70,7 @@ export async function POST(request) {
 
   const product = await prisma.$transaction(async (tx) => {
     const p = await tx.product.create({
-      data: { ...dataJson, previewSrc },
+      data: { ...dataJson, previewSrc, glbSrc },
       select: { id: true, slug: true, stock: true, name: true },
     });
     if (initialStock > 0) {

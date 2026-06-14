@@ -78,6 +78,7 @@ export default function OrderDetailView({ order }) {
               <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
                 <FrameThumbnail
                   productId={item.productId}
+                  glbSrc={item.productGlb}
                   imageFallback={item.productImage}
                   alt={item.productName}
                 />

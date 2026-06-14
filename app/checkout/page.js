@@ -293,7 +293,12 @@ export default function CheckoutPage() {
                 {items.map((item) => (
                   <li key={item.id} className="flex gap-3">
                     <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
-                      <FrameThumbnail productId={item.id} imageFallback={item.image} alt={item.name} />
+                      <FrameThumbnail
+                        productId={item.id}
+                        glbSrc={item.glbSrc}
+                        imageFallback={item.image}
+                        alt={item.name}
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-white">{item.name}</p>
